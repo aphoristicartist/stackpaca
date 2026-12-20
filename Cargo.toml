@@ -1,0 +1,32 @@
+[package]
+name = "stackpaca"
+version = "0.6.0"
+edition = "2024"
+description = "Find free cloud tiers, combine services and deploy from one CLI for builders and AI agents"
+repository = "https://github.com/aphoristicartist/stackpaca"
+license = "MIT"
+# Ship the CLI, skill, catalog and fixtures. Keep private machine notes out of packages.
+include = [
+    "Cargo.toml", "Cargo.lock", "README.md", "AGENTS.md", "CLAUDE.md", "catalog/AGENTS.md",
+    "src/**/*.rs", "src/explorer.html", "tests/**/*.rs", "examples/*.json",
+    "catalog/providers.toml", "catalog/systems.toml", "catalog/limits.toml", "research/catalog.md",
+    "research/how-it-works.html", "research/systems.html",
+    "scripts/check_explorer.mjs", "scripts/check_starters.mjs", "scripts/check_systems.py", "scripts/catalog_docs.py",
+    "skills/stackpaca/SKILL.md", "skills/stackpaca/references/*.md", "skills/stackpaca/agents/openai.yaml",
+]
+
+[dependencies]
+clap = { version = "4.5", features = ["derive"] }
+dirs = "6"
+rust_decimal = { version = "1.43.0", default-features = false, features = ["std", "serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tempfile = "3"
+time = { version = "0.3.55", features = ["parsing", "formatting"] }
+toml = "0.9"
+ureq = { version = "3", features = ["json"] }
+wait-timeout = "0.2"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

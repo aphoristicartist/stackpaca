@@ -1,0 +1,22 @@
+# Catalog and explorer
+
+The binary embeds the TOML and `src/explorer.html` at compile time. Rebuild before inspecting changes. Run generators from the root of a full source checkout.
+
+## Providers
+
+- `providers.toml` → [Catalog::validate](../src/catalog.rs). Search by exact `id`. Use unique kebab-case IDs, known categories and HTTPS links. Set `parent` on products that share an account. Check official pricing and documentation before changing limits, eligibility or verification dates.
+- `whoami` and inventory probes run without confirmation. Use documented read-only commands. A logged-out `whoami` must fail or match `whoami_fail`. Test both outcomes with fake CLIs.
+- After catalog edits, run `cargo test --locked builtin_catalog_is_valid` and `python3 scripts/catalog_docs.py` (Python 3.11+). It writes `research/catalog.md` and updates embedded data in the existing `research/how-it-works.html`. Preserve that page’s template.
+
+## Quotas and systems
+
+- `limits.toml` → [planner](../src/planner.rs). Keep units and periods aligned with [workloads](../examples/). `max_*` limits apply per item. Check `pool` for shared allowances and `aggregate_meter` for storage totals. Unknown usage stays unknown outside labeled simulations.
+- `systems.toml` → [designs](../src/systems.rs) and [role selection](../src/systems/compose.rs). Keep fixed demand separate from traffic. Check `cargo test --locked systems::tests` for every design and pinned role.
+- When designs, modeled results or the explorer change, regenerate `systems.md`, `system-pairs.csv` and `systems.html` under `research/`.
+
+```sh
+cargo build --locked &&
+python3 scripts/check_systems.py &&
+node scripts/check_explorer.mjs &&
+target/debug/stackpaca systems explore > research/systems.html
+```

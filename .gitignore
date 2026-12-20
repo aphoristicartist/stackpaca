@@ -1,0 +1,8 @@
+/target
+/inventory.json
+/FINDINGS_AND_PROGRESS.md
+.env
+.env.*
+!.env.example
+*.pem
+*.key

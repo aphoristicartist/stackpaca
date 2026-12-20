@@ -1,0 +1,12 @@
+{
+  "budget_usd": 0,
+  "no_card": true,
+  "components": [
+    {
+      "category": "postgres",
+      "demand": {
+        "storage_mb": 700
+      }
+    }
+  ]
+}

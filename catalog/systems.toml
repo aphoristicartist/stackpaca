@@ -1,0 +1,950 @@
+# Offline, synthetic workload examples. No credentials, shell commands or account IDs.
+# Fixed values apply once per part. Only traffic and paid quantity scale with --load.
+# Each slot selects exactly one of the listed alternatives. Only list compatible options.
+
+[parts.edge]
+provider = "cloudflare"
+role = "Workers API"
+fixed = { max_cpu_ms = 5 }
+traffic = { worker_requests_day = 10000 }
+check = "Measure CPU per invocation and pin routes. Static asset hits and dynamic calls have different limits."
+
+[parts.site]
+provider = "cloudflare"
+role = "Static assets with a small Worker"
+fixed = { max_cpu_ms = 3 }
+traffic = { worker_requests_day = 300 }
+check = "Serve assets directly. Only dynamic form or configuration requests are counted here."
+
+[parts.hook]
+provider = "cloudflare"
+role = "Webhook and consumer Workers"
+fixed = { max_cpu_ms = 6 }
+traffic = { worker_requests_day = 2000 }
+check = "Budget for both the producer and consumer. Check payload size and actual consumer batches."
+
+[parts.bot]
+provider = "cloudflare"
+role = "Agent entry point"
+fixed = { max_cpu_ms = 6 }
+traffic = { worker_requests_day = 500 }
+check = "Keep CPU-intensive inference out of the request handler. Limit steps and retries per task."
+
+[parts.cron]
+provider = "cloudflare"
+role = "Scheduled Worker"
+fixed = { max_cpu_ms = 5 }
+traffic = { worker_requests_day = 48 }
+check = "Confirm trigger count, timezone and CPU limits. Calls to external APIs can be billable."
+
+[parts.d1]
+provider = "cloudflare-d1"
+role = "Embedded SQL state"
+fixed = { databases = 1, max_database_mb = 200 }
+traffic = { rows_read_day = 300000, rows_written_day = 5000 }
+check = "Use indexed lookups. Include rows scanned, index maintenance, retention and backup restores."
+
+[parts.ledger]
+provider = "cloudflare-d1"
+role = "Run ledger and deduplication keys"
+fixed = { databases = 1, max_database_mb = 80 }
+traffic = { rows_read_day = 20000, rows_written_day = 4000 }
+check = "Record request IDs before effects, limit retention, and test replay and duplicate delivery."
+
+[parts.kv]
+provider = "cloudflare-kv"
+role = "Read-heavy configuration cache"
+fixed = { storage_mb = 50 }
+traffic = { reads_day = 20000, writes_day = 150, deletes_day = 30, lists_day = 10 }
+check = "Allow for stale reads. Keep authorization, locks and transactions in a consistent store."
+
+[parts.queue]
+provider = "cloudflare-queues"
+role = "Durable delivery queue"
+traffic = { operations_day = 3000 }
+check = "Model 1,000 small messages per day at three operations each. Add retries, payload chunks and dead-letter writes separately."
+
+[parts.flow]
+provider = "cloudflare-workflows"
+role = "Resumable execution"
+fixed = { storage_gb_month = 0.1 }
+traffic = { worker_requests_day = 200, steps_day = 1000 }
+check = "Assume 200 runs and five steps per day. Reconcile retries and shared Worker invocations."
+
+[parts.ai]
+provider = "cloudflare-workers-ai"
+role = "Model inference"
+traffic = { neurons_day = 5000 }
+check = "Example allowance for all model calls including embeddings. Measure actual neurons for the chosen models and prompts."
+
+[parts.vectors]
+provider = "cloudflare-vectorize"
+role = "Semantic index"
+fixed = { stored_dimensions = 3072000 }
+traffic = { queried_dimensions_month = 7680000 }
+check = "4,000 stored vectors and 10,000 queries per month at 768 dimensions. Check embedding size and query accounting."
+
+[parts.browser]
+provider = "cloudflare-browser-run"
+role = "Headless browser checks"
+traffic = { minutes_day = 6 }
+check = "Example of twelve 30-second checks each day. Confirm launch and concurrency limits and exclude sensitive screenshots."
+
+[parts.neon]
+provider = "neon"
+role = "Postgres via a serverless driver"
+fixed = { storage_mb = 350, branches = 1 }
+traffic = { cu_hours_month = 40, transfer_gb_month = 1 }
+check = "Use a scoped role and pooled or HTTP connections. Confirm auto-suspend, project transfer and account storage."
+
+[parts.prisma]
+provider = "prisma-postgres"
+role = "Prisma Postgres over a supported driver"
+fixed = { storage_mb = 350, databases = 1 }
+traffic = { operations_month = 90000 }
+check = "Budget billed operations across the whole workspace. Check driver support for the transaction pattern."
+
+[parts.supabase]
+provider = "supabase"
+role = "Supabase Postgres via the Data API"
+fixed = { storage_mb = 350, active_projects = 1 }
+traffic = { transfer_gb_month = 1 }
+check = "Enable row-level access policies and check egress, connection limits and inactivity pause."
+
+[parts.full]
+provider = "supabase"
+role = "Integrated login, Postgres, files and live updates"
+fixed = { storage_mb = 250, files_gb = 0.5, active_projects = 1 }
+traffic = { transfer_gb_month = 2, mau = 300, realtime_messages_month = 300000, peak_connections = 60, function_invocations_month = 20000 }
+check = "Measure fan-out per recipient and peak connections. Test row policies and private file access with two users."
+
+[parts.branch]
+provider = "neon"
+role = "Schema-only preview branch"
+fixed = { storage_mb = 80, branches = 1 }
+traffic = { cu_hours_month = 3, transfer_gb_month = 0.2 }
+check = "Requires an existing project and parent branch. Use a four-hour native expiry and check compute after teardown."
+
+[parts.bigpg]
+provider = "neon"
+role = "Postgres project for a file catalog"
+fixed = { storage_mb = 700, branches = 1 }
+traffic = { cu_hours_month = 60, transfer_gb_month = 2 }
+check = "Watch active compute and the shared transfer pool. Set a retention policy for metadata."
+
+[parts.neon-files]
+provider = "neon-object-storage"
+role = "Object storage in the same Neon project"
+fixed = { objects_gb = 4 }
+traffic = { transfer_gb_month = 2 }
+check = "Verify service availability and object API. Data transfer shares the project pool with Postgres."
+
+[parts.redis]
+provider = "upstash"
+role = "Redis cache and rate counters"
+fixed = { storage_mb = 80 }
+traffic = { commands_month = 150000 }
+check = "Batch reads where possible. Count actual commands, bandwidth and expiration. Keep durable data elsewhere."
+
+[parts.r2]
+provider = "cloudflare-r2"
+role = "R2 Standard private bucket"
+fixed = { standard_gb_month = 4 }
+traffic = { class_a_month = 3000, class_b_month = 60000 }
+check = "Subscription required. Use expiring download grants. Check object classes, multipart requests and billed overages."
+
+[parts.tigris]
+provider = "tigris"
+role = "Tigris Standard bucket"
+fixed = { standard_gb_month = 4 }
+traffic = { class_a_month = 3000, class_b_month = 60000 }
+check = "Confirm S3 operation support, placement, residency and separate request classes before switching endpoints."
+
+[parts.b2]
+provider = "b2"
+role = "B2 backup bucket"
+fixed = { storage_gb = 6 }
+check = "Price restore traffic, transactions, object versions and retention. Only stored volume is modeled."
+
+[parts.gcs]
+provider = "gcs"
+role = "Regional Standard bucket"
+fixed = { standard_gb_month = 4 }
+traffic = { class_a_month = 3000, class_b_month = 20000 }
+check = "Choose a qualifying US region. Check outbound paths, retrieval and retention separately."
+
+[parts.run]
+provider = "gcp-cloud-run"
+role = "Request-billed container service"
+traffic = { requests_month = 300000, vcpu_seconds_month = 60000, gib_seconds_month = 30000 }
+check = "Assume 200 ms at one vCPU and 0.5 GiB per request. Include image storage, builds, logging, egress and cold starts."
+
+[parts.batch]
+provider = "gcp-cloud-run"
+role = "Authenticated HTTP batch handler"
+traffic = { requests_month = 3000, vcpu_seconds_month = 24000, gib_seconds_month = 24000 }
+check = "Request-based service estimates only. Reprice separately for Cloud Run Jobs or always-on instances."
+
+[parts.image]
+provider = "gcp-artifact-registry"
+role = "Container image registry"
+fixed = { storage_mb = 300 }
+check = "Prune tags and unreferenced layers. Include build costs and cross-region pulls."
+
+[parts.pubsub]
+provider = "gcp-pubsub"
+role = "Event topic and delivery"
+traffic = { messages_gib_month = 3 }
+check = "Combine publish and delivery volume, minimum billable units, retries and subscriber fan-out."
+
+[parts.scheduler]
+provider = "gcp-scheduler"
+role = "Scheduled invocation"
+fixed = { jobs = 1 }
+check = "Use a dedicated service identity. Disabled schedules and downstream invocations may still cost money."
+
+[parts.gflow]
+provider = "gcp-workflows"
+role = "Workflow controller"
+traffic = { internal_steps_month = 2000, external_calls_month = 500 }
+check = "Count external calls and retries separately. Ensure each step can be resumed safely."
+
+[parts.secrets]
+provider = "gcp-secret-manager"
+role = "Secret references"
+fixed = { active_versions = 2 }
+traffic = { accesses_month = 2500 }
+check = "Use workload identities and cache reads safely. Include replicas and versions during rotation."
+
+[parts.lambda]
+provider = "aws-lambda"
+role = "Lambda event handler"
+traffic = { requests_month = 100000, gb_seconds_month = 25000 }
+check = "Measure billed memory and duration. Verify architecture, logs, network paths and retries."
+
+[parts.sqs]
+provider = "aws-sqs"
+role = "SQS work buffer"
+traffic = { requests_month = 300000 }
+check = "Allow for polling, send, receive, delete, size increments and duplicate delivery."
+
+[parts.events]
+provider = "aws-eventbridge-scheduler"
+role = "Recurring AWS schedules"
+traffic = { invocations_month = 100000 }
+check = "Check target permissions, invocation limits and downstream billing."
+
+[parts.identity]
+provider = "firebase-auth"
+role = "Firebase standard sign-in"
+traffic = { standard_mau = 500 }
+check = "Assumes eligible standard methods with Identity Platform. Exclude SMS, enterprise identity and custom email delivery."
+
+[parts.firestore]
+provider = "firebase-firestore"
+role = "Document store and listeners"
+fixed = { storage_gib = 0.4 }
+traffic = { reads_day = 12000, writes_day = 2000, deletes_day = 500, outbound_gib_month = 3 }
+check = "Count listener reconnects, index reads and rule checks. Verify eligibility for one free database."
+
+[parts.mail]
+provider = "resend"
+role = "Transactional email"
+traffic = { emails_day = 50, emails_month = 1500 }
+check = "Count each recipient and inbound mail. Verify domain ownership and delivery events. Domain purchase is separate."
+
+[parts.analytics]
+provider = "tidb-cloud"
+role = "SQL event store"
+fixed = { row_gib = 5, column_gib = 8 }
+traffic = { request_units_month = 100000000 }
+check = "Measure request units with realistic scans. Verify organization-level usage and the current Starter plan."
+
+[parts.vcn]
+provider = "oracle-vcn"
+role = "Private VCN and subnet"
+fixed = { virtual_networks = 1 }
+check = "Check CIDR overlap, route tables, security rules and an authorized administration path. NAT is separate."
+
+[parts.arm]
+provider = "oracle-compute"
+role = "One 1-OCPU Arm VM with 6 GB RAM"
+fixed = { a1_ocpu_hours_month = 744, a1_gb_hours_month = 4464 }
+check = "31-day allocation. Check home-region stock, idle reclamation and Arm-compatible dependencies."
+
+[parts.amd]
+provider = "oracle-compute"
+role = "One AMD micro VM"
+fixed = { amd_micro_instances = 1 }
+check = "Confirm shape eligibility, memory requirements, idle reclamation and actual regional capacity."
+
+[parts.disk]
+provider = "oracle-block-volume"
+role = "Boot disk and restore point"
+fixed = { combined_boot_and_data_gb = 50, volume_backups = 1 }
+check = "Boot and data volumes share a pool. Confirm restore capacity and remove unattached disks after teardown."
+
+[parts.vault]
+provider = "oracle-object-storage"
+role = "Object backup target"
+fixed = { storage_gb = 8 }
+traffic = { requests_month = 10000 }
+check = "Verify tenancy tier, private path, object lifecycle, restore cost and storage class."
+
+[parts.micro]
+provider = "gcp"
+role = "Regional e2-micro VM and standard disk"
+fixed = { e2_micro_months = 1, standard_disk_gb_month = 25 }
+traffic = { outbound_gb_month = 0.5 }
+check = "Select an eligible US region. Check external IPv4, NAT, access path, disk class and network fees."
+
+[parts.modal]
+provider = "modal"
+role = "On-demand GPU or CPU function"
+traffic = { eligible_compute_usd_month = 15 }
+check = "This is hypothetical eligible compute spend. Confirm hardware rate, memory, account credits, retries and an independent timeout."
+
+[parts.gpu]
+provider = "runpod"
+role = "Short paid GPU allocation"
+quote = { unit = "GPU-hour", rate_usd = 0.5, quantity = 2, increment = 0.1 }
+check = "Synthetic quote for a two-hour run. Replace with live availability and rate. Add storage, image startup and transfer."
+
+[parts.temp-neon]
+provider = "neon-claimable"
+role = "Disposable claimable Postgres"
+fixed = { storage_mb = 60, max_hours = 24 }
+traffic = { transfer_gb = 0.3 }
+check = "Keep the claim link private. Check the provider expiry independently and never put production data here."
+
+[parts.temp-prisma]
+provider = "prisma-postgres-temporary"
+role = "Disposable Prisma database"
+fixed = { max_hours = 24 }
+check = "Set a 24-hour TTL and bind credentials outside model output. Check storage and operation limits separately."
+
+[parts.demo]
+provider = "cloudflare-preview"
+role = "Temporary Worker and D1 preview"
+fixed = { max_hours = 1, max_database_mb = 50 }
+check = "An intended owner must complete the claim within the window. Treat the claim URL as a secret."
+
+[parts.sandbox]
+provider = "railway-vm-preview"
+role = "Temporary VM for a build"
+fixed = { max_build_minutes = 30, max_ram_gb = 1, max_vcpu = 1 }
+check = "Check current build runtime, owner handoff and claim deadline. Keep credentials away from preview code."
+
+[[system]]
+id = "landing-page"
+title = "Product or documentation site"
+tags = ["web","static","portfolio","cms","docs","forms"]
+slots = [["site"],["kv"]]
+flow = "Static assets → Worker for forms and flags → KV"
+notes = "Serve the site without compute on most visits. Store public flags or cached content only."
+test = "Publish a test flag and confirm that stale reads are acceptable."
+cleanup = "Remove the route and owned namespace after exporting content."
+
+[[system]]
+id = "waitlist"
+title = "Launch waitlist with email confirmation"
+tags = ["web","landing","page","leads","newsletter","email"]
+slots = [["site"],["d1"],["mail"]]
+flow = "Form → Worker → indexed signup table → confirmation email"
+notes = "Use unique addresses, double opt-in and a verified sending domain. Budget for abuse prevention."
+test = "Submit twice and check for one active subscription and one message."
+cleanup = "Disable sends before deleting the form. Retain required suppression records."
+
+[[system]]
+id = "edge-api"
+title = "Low-latency CRUD API"
+tags = ["web","database","sqlite","backend","url","shortener","links","todo"]
+slots = [["edge"],["d1"]]
+flow = "Client → Worker → D1"
+notes = "A small task tracker or URL shortener. A 200 MB database with 30 rows scanned per dynamic request."
+test = "Run create, update, read and delete with two users. Inspect rows scanned and written."
+cleanup = "Remove routes and bindings first. Export data before any separately approved database removal."
+
+[[system]]
+id = "postgres-api"
+title = "Postgres web service"
+tags = ["web","database","api","postgres","backend","serverless"]
+slots = [["edge","run"],["neon","prisma","supabase"]]
+flow = "Client → serverless handler → Postgres"
+notes = "Use a serverless driver or HTTPS data API. Test cold starts and region-to-region latency. Container builds are separate."
+test = "Run a migration and a transaction, then reconnect after idle suspension."
+cleanup = "Stop traffic, revoke only this app’s database role and retain a verified export."
+
+[[system]]
+id = "saas"
+title = "Multi-tenant SaaS starter"
+tags = ["web","auth","startup","saas","login","business","dashboard","crm"]
+slots = [["edge","run"],["identity"],["neon","prisma","supabase"],["mail"]]
+flow = "Signed-in user → API checking tenant identity → SQL → email"
+notes = "A lightweight team dashboard with standard identity and account notifications. Add billing, domain and support costs separately."
+test = "Attempt cross-tenant reads and writes using two test tenants. Confirm delivery and quota usage."
+cleanup = "Disable writes and email, export each tenant, then remove app-owned bindings and identities."
+
+[[system]]
+id = "file-portal"
+title = "Private document or media portal"
+tags = ["web","files","upload","storage","s3","postgres","sqlite","assets"]
+slots = [["edge","run"],["neon","prisma","supabase"],["r2","tigris"]]
+flow = "API checks identity → SQL metadata → time-limited direct object upload"
+notes = "Use direct uploads to avoid streaming files through compute. Verify CORS, object permissions, metadata consistency and egress."
+test = "Upload a test object, verify checksum and deny access to another tenant. Test expiry and delete."
+cleanup = "Stop new uploads, reconcile orphaned objects and retained versions, then remove owned metadata."
+
+[[system]]
+id = "edge-uploads"
+title = "Single-account upload app"
+tags = ["web","uploads","storage","sqlite","photos","sharing"]
+slots = [["edge"],["d1"],["r2"]]
+flow = "Browser → Worker → D1 metadata and R2 Standard files"
+notes = "Keep bucket access private and handle only metadata in SQL. Add identity and abuse controls before inviting users."
+test = "Confirm an unauthorized download fails and an interrupted upload leaves no public object."
+cleanup = "Expire outstanding upload grants and clean up multipart uploads before deleting metadata."
+
+[[system]]
+id = "neon-library"
+title = "Postgres and object library"
+tags = ["web","database","postgres","storage","documents","media"]
+slots = [["edge"],["bigpg"],["neon-files"]]
+flow = "Worker → Neon Postgres catalog and project object storage"
+notes = "Store 700 MB of relational data and 4 GB of objects in the same project. Account for the shared transfer allowance."
+test = "Download a known object and confirm project transfer rises across both services."
+cleanup = "Back up the database and files separately. Keep the parent project unless intentionally retired."
+
+[[system]]
+id = "realtime"
+title = "Collaborative board or chat"
+tags = ["app","mobile","realtime","chat","auth","dashboard","sync"]
+slots = [["site"],["full"]]
+flow = "Web client → Supabase Auth → row policies → Postgres changes and files"
+notes = "One integrated backend for a small team. Account for reconnects, message fan-out and dormant project pauses."
+test = "Join as two users and one unauthorized visitor. Check message delay and access to private files."
+cleanup = "Revoke subscriptions, archive shared files and export data before retiring the project."
+
+[[system]]
+id = "mobile-sync"
+title = "Offline-first mobile app"
+tags = ["app","mobile","realtime","chat","firebase","auth","document","sync"]
+slots = [["identity"],["firestore"]]
+flow = "Mobile SDK → Firebase sign-in → access rules → Firestore listeners"
+notes = "Model the managed backend only. Client development, app-store distribution and push delivery are separate."
+test = "Reconnect an offline device and confirm conflict resolution, reads and security rules."
+cleanup = "Revoke test identities and remove test documents and indexes after retention checks."
+
+[[system]]
+id = "rate-api"
+title = "Cached public API"
+tags = ["web","api","cache","redis","kv","rate","limit","counters"]
+slots = [["edge"],["d1"],["redis"]]
+flow = "Worker → Redis admission counters and cache → D1 on miss"
+notes = "Keep the authoritative state in SQL. Budget 150,000 Redis commands each month and bound cache misses."
+test = "Test burst traffic, cache invalidation and loss of the cache without data loss."
+cleanup = "Close traffic, drain writes and remove the app’s cache keys before retiring SQL."
+
+[[system]]
+id = "webhook"
+title = "Reliable webhook inbox"
+tags = ["automation","queue","events","payment","orders","integrations"]
+slots = [["hook"],["queue"],["ledger"]]
+flow = "Signed webhook → queue → idempotent consumer → receipt table"
+notes = "1,000 small messages per day with one delivery each. Add retries and a dead-letter path. Never treat a queued message as a completed action."
+test = "Replay the same event ID and interrupt a consumer before acknowledgment. Confirm exactly one durable effect."
+cleanup = "Disable the producer, drain or archive failed events, then remove consumers and queue."
+
+[[system]]
+id = "agent-memory"
+title = "Persistent tool-using agent"
+tags = ["agents","ai","llm","assistant","memory","tools","chatbot","postgres","sqlite"]
+slots = [["bot"],["d1","neon"],["ai"]]
+flow = "Worker → inference → policy-checked tool → conversation state"
+notes = "Keep tool permissions server-side. Bound steps, cost, retained history and model context. Model demand is a placeholder in neurons."
+test = "Use an untrusted document and check that it cannot authorize a tool call. Confirm a run resumes from its last checkpoint."
+cleanup = "Disable tool access and triggers, then expire retained messages, attachments and embeddings."
+
+[[system]]
+id = "agent-runner"
+title = "Durable background agent"
+tags = ["agents","ai","workflows","automation","approvals","jobs","tools"]
+slots = [["bot"],["flow"],["ledger"],["ai"]]
+flow = "Request → resumable workflow → model and approval steps → run ledger"
+notes = "200 runs per day at five steps each. Pause before external effects and keep receipts outside the prompt."
+test = "Interrupt an approved run and confirm resumption cannot repeat the effect. Check step counts and CPU."
+cleanup = "Stop triggers, cancel pending runs and preserve the audit history before removing bindings."
+
+[[system]]
+id = "knowledge-base"
+title = "Document search and grounded answers"
+tags = ["agents","ai","rag","embeddings","vector","semantic","search","knowledge","documents"]
+slots = [["bot"],["vectors"],["ai"],["r2","tigris"]]
+flow = "Private files → chunking and embeddings → Vectorize → retrieval → cited answer"
+notes = "Estimate 4,000 chunks at 768 dimensions. Plan initial indexing and recurring updates separately. Keep tenant checks before retrieval."
+test = "Evaluate known questions, missing answers and a forbidden document. Verify citations and measured inference usage."
+cleanup = "Remove document vectors and cached answers when deleting the original files."
+
+[[system]]
+id = "browser-watch"
+title = "Scheduled browser monitor"
+tags = ["automation","monitoring","uptime","tests","screenshot","browser","qa"]
+slots = [["cron"],["browser"],["ledger"]]
+flow = "Timer → browser check → timestamped result"
+notes = "Run twelve short browser checks per day against your own application. Use public test data and a fixed timeout."
+test = "Make one test endpoint fail and verify one alert-worthy record. Measure browser minutes including startup."
+cleanup = "Disable schedules, close sessions and delete any saved test artifacts."
+
+[[system]]
+id = "daily-brief"
+title = "Scheduled AI digest"
+tags = ["agents","automation","newsletter","email","summarization","reports"]
+slots = [["cron"],["ai"],["mail"]]
+flow = "Scheduled Worker → summarizer → opted-in recipients"
+notes = "Use short public or authorized source text and a hard input limit. Source APIs, extraction time and domains are separate."
+test = "Send to a test recipient, check attribution and verify rerunning a date cannot duplicate the digest."
+cleanup = "Disable schedules and sending keys and keep opt-outs."
+
+[[system]]
+id = "event-pipeline"
+title = "Container event pipeline"
+tags = ["data","analytics","etl","event","processing","streaming","pubsub","queue"]
+slots = [["pubsub"],["run"],["image"],["gcs"]]
+flow = "Pub/Sub push → authenticated container → partitioned object batches"
+notes = "A small ingestion pipeline. Combine publisher and subscriber volume and check retry traffic and the storage region."
+test = "Redeliver a batch and check a stable object key, counts and checksum."
+cleanup = "Stop publishing, drain subscription backlog, export retained partitions and prune container images."
+
+[[system]]
+id = "report-job"
+title = "Scheduled report / ETL service"
+tags = ["data","etl","analytics","jobs","cron","python","reports","containers"]
+slots = [["scheduler"],["gflow"],["batch"],["image"],["secrets"],["gcs"]]
+flow = "Scheduler → Workflows → authenticated HTTP service → regional bucket"
+notes = "Use idempotent batch IDs and a request-billed service. Verify API quotas, region, build, image and egress costs."
+test = "Repeat a batch, check a single artifact and verify rotated secret access without exposing values."
+cleanup = "Pause schedules and drain executions. Expire output, images and versions separately."
+
+[[system]]
+id = "analytics"
+title = "Small operational analytics dashboard"
+tags = ["data","analytics","sql","mysql","dashboard","logs","events","tidb"]
+slots = [["edge","run"],["analytics"]]
+flow = "Application events → ingestion API → TiDB → aggregate views"
+notes = "For event summaries and regular reports. Benchmark request units and retention. Validate the driver and transport for your runtime."
+test = "Compare an aggregate to the input event count and capture units charged for the largest query."
+cleanup = "Stop ingestion, export aggregates and remove unneeded indexes and replicas."
+
+[[system]]
+id = "task-scheduler"
+title = "Serverless task scheduler"
+tags = ["automation","cron","events","aws","jobs","batch","queue"]
+slots = [["events"],["sqs"],["lambda"]]
+flow = "EventBridge Scheduler → SQS → Lambda"
+notes = "100,000 scheduled tasks per month. Include empty polling, logging, retry and target charges and check actual AWS Free Tier coverage."
+test = "Force one failure, confirm retry isolation and make the task idempotent."
+cleanup = "Disable schedules and event mappings before draining queues and deleting functions and logs."
+
+[[system]]
+id = "private-vm"
+title = "Private single-host service"
+tags = ["infra","vm","vps","vpc","networking","linux","docker","internal","vpn"]
+slots = [["vcn"],["arm","amd"],["disk"]]
+flow = "Authorized private access → isolated subnet → VM → persistent boot volume"
+notes = "For an internal API or self-hosted tool. Confirm access, patches, backups, idle reclaim and outbound path. A private subnet alone cannot provide administration."
+test = "Connect from the authorized path, check for unintended public ingress and restore a test file."
+cleanup = "Remove routes deliberately. Check remaining volumes, backups, IPs and gateways after shutdown."
+private = true
+
+[[system]]
+id = "private-backup"
+title = "Self-hosted database with off-host backups"
+tags = ["infra","vps","vpc","postgres","backup","database","recovery"]
+slots = [["vcn"],["arm"],["disk"],["vault","b2"]]
+flow = "Private VM → consistent dump → encrypted off-host object copy"
+notes = "For small Postgres or SQLite datasets with a scheduled backup. Plan an explicit route to the object store, retention and outbound transfer."
+test = "Restore a snapshot into an isolated test database and compare row counts and checksums."
+cleanup = "Stop writers before a final export. Preserve the recovery copy until a restore has been verified."
+private = true
+
+[[system]]
+id = "micro-service"
+title = "Always-on low-memory service"
+tags = ["infra","vps","vm","gcp","linux","daemon","cron","monitoring"]
+slots = [["micro"]]
+flow = "Restricted access → small Linux service → standard disk"
+notes = "A low-memory scheduler or agent heartbeat. Use a qualifying US region. Price IPs, network and backup paths independently."
+test = "Restart the process and VM, confirm persistence, memory headroom and a reachable private administration path."
+cleanup = "Stop scheduled tasks, snapshot needed data and check for retained disks, addresses and snapshots."
+
+[[system]]
+id = "inference-job"
+title = "Short GPU inference or evaluation job"
+tags = ["agents","ai","ml","gpu","training","inference","eval","batch"]
+slots = [["modal","gpu"],["r2","tigris"]]
+flow = "Private model input → timed compute → checkpoint and result bucket"
+notes = "Confirm GPU type, VRAM, price and eligible credits. GPU rentals use a synthetic USD quote. Set a timeout independent of the agent."
+test = "Process one batch, resume from a checkpoint and verify termination and actual charges."
+cleanup = "Confirm the runtime is gone. Check persistent disks, checkpoints, endpoints and egress."
+
+[[system]]
+id = "postgres-preview"
+title = "Disposable SQL test environment"
+tags = ["preview","agents","ci","test","pull","request","postgres","database"]
+slots = [["branch","temp-neon","temp-prisma"]]
+flow = "Test runner → private connection reference → isolated Postgres → expiry"
+notes = "Use schema-only or synthetic data. The runner is external. Only an existing Neon project supports Stackpaca’s managed branch workflow."
+test = "Run and roll back a migration. Check expiry and verify that the parent schema stayed unchanged."
+cleanup = "Remove the test binding, then verify expiry or separately authorize deletion of a recorded branch."
+ephemeral = true
+
+[[system]]
+id = "web-preview"
+title = "Short-lived application preview"
+tags = ["preview","agents","ci","demo","fullstack","test","hosting"]
+slots = [["demo"]]
+flow = "Temporary Worker → small D1 database → private owner handoff"
+notes = "A disposable full-stack demonstration. Treat the URL as public unless explicitly protected. No production records."
+test = "Test one save and reload. Confirm the intended owner can complete the claim in time."
+cleanup = "Remove test data and confirm expiry. Re-evaluate permanent cost if the owner claims the deployment."
+ephemeral = true
+
+[[system]]
+id = "build-box"
+title = "Disposable Linux build environment"
+tags = ["preview","agents","ci","build","vm","sandbox","test"]
+slots = [["sandbox"]]
+flow = "Source snapshot → temporary VM → build report"
+notes = "For short builds with synthetic inputs. Check time, dependencies and outbound network. No permanent hosting is assumed."
+test = "Verify checksums, capture logs without credentials and test a fresh rebuild."
+cleanup = "Export the intended artifact, destroy the temporary workspace or confirm unclaimed expiry."
+ephemeral = true
+
+[[system]]
+id = "archive"
+title = "Small off-site backup"
+tags = ["data","storage","backup","recovery","archive","s3"]
+slots = [["b2","r2","tigris","gcs"]]
+flow = "Existing backup client → encrypted archive → private object store"
+notes = "The backup client and keys stay on your machine. Measure retained versions, source egress, requests and a full restore."
+test = "Restore onto a clean machine and compare the decrypted checksum and recovery time."
+cleanup = "Review retention and version locks. Never delete the last verified copy."
+
+# Reuse an existing machine. Network access services do not supply the host.
+
+[parts.tailscale]
+provider = "tailscale"
+role = "Personal tailnet with a private app"
+fixed = { users = 2, acl_groups = 1, tagged_resources = 1 }
+check = "Use a personal tailnet. Limit clients to the app port. Review Tailscale Serve status and ensure Funnel is disabled."
+
+[parts.firezone]
+provider = "firezone"
+role = "Gateway and resource access policy"
+fixed = { users = 2 }
+check = "Place a gateway on an existing host with access to the app. Grant only the required resource and account for gateway hosting."
+
+[parts.cloudconnexa]
+provider = "openvpn-cloudconnexa"
+role = "Two users and a network connector"
+fixed = { seats = 3, connectors = 1 }
+check = "Reserve a seat for the connector. Restrict routes and access to the application. Check connector hosting costs."
+
+[[system]]
+id = "private-app"
+title = "Private dashboard on an existing machine"
+tags = ["network","vpn","tailnet","dashboard","homelab","private","access","agents"]
+slots = [["tailscale","firezone","cloudconnexa"]]
+private = true
+flow = "Approved device → private network policy → dashboard on an existing host"
+notes = "Two people share a local app. The machine, its Internet connection and the application already exist. Keep application authentication enabled."
+test = "Confirm the intended device can open the app and that an unapproved device cannot. Check that there is no public route."
+cleanup = "Revoke access, remove the private route and disconnect only the nodes or gateway created for this app."
+
+[parts.tensorlake]
+provider = "tensorlake"
+role = "One short-lived development sandbox"
+fixed = { concurrent_sandboxes = 1, max_session_minutes = 10, max_vcpu = 1, max_ram_gb = 1, max_disk_gb = 10 }
+check = "Queue runs sequentially in the selected project. Verify resource limits and the session timeout. Keep artifacts outside the sandbox."
+
+[parts.vercel-sandbox]
+provider = "vercel-sandbox"
+role = "Personal Vercel code sandbox"
+fixed = { concurrent_sandboxes = 1, max_session_minutes = 10 }
+traffic = { active_cpu_hours_month = 2, memory_gb_hours_month = 40, creations_month = 60, transfer_gb_month = 1 }
+check = "Confirm Hobby eligibility and measure active CPU separately from wall time. This example uses ephemeral storage only."
+
+[parts.freestyle]
+provider = "freestyle"
+role = "Transient Linux VM"
+fixed = { concurrent_vms = 1 }
+traffic = { vcpu_hours_month = 40, memory_gib_hours_month = 80, storage_gib_hours_month = 320, transfer_gb_month = 1 }
+check = "Model 10 VM-hours at 4 vCPUs, 8 GiB RAM and 32 GiB disk. Confirm actual sizing and delete the VM and its storage immediately after each run."
+
+[parts.modal-check]
+provider = "modal"
+role = "Modal Sandbox for code checks"
+traffic = { eligible_compute_usd_month = 3 }
+check = "Replace the example compute spend with the selected CPU and memory rates. Check the same workspace for scheduled jobs and GPU usage. Exclude Model API calls."
+
+[[system]]
+id = "code-check"
+title = "Run agent-generated tests in a remote sandbox"
+tags = ["agents","sandbox","tests","automation","code","ci","compute"]
+slots = [["tensorlake","vercel-sandbox","freestyle","modal-check"]]
+flow = "Reviewed source snapshot → isolated test run → redacted report"
+notes = "Model 60 sequential runs per month with a 10-minute timeout. The local agent coordinates each run. Use only synthetic inputs and remove secrets, production credentials and repository history before upload."
+test = "Run a passing test, a failing test and a timeout. Check isolation and network restrictions. Verify that cleanup runs in every case."
+cleanup = "Stop each sandbox, remove any temporary storage and confirm the actual compute and transfer recorded in the provider console."
+
+[parts.tavily]
+provider = "tavily"
+role = "Search public sources"
+traffic = { credits_month = 120 }
+check = "Set a credit budget per search. Allow only public queries and approved sources."
+
+[parts.firecrawl]
+provider = "firecrawl"
+role = "Extract text from selected pages"
+traffic = { credits_month = 300 }
+check = "Use an allowlist, cap pages and retries, and reject credentials and private destinations. Verify the selected extraction mode's credit rate."
+
+[[system]]
+id = "source-brief"
+title = "Research brief with linked public sources"
+tags = ["agents","research","web","search","extraction","citations","automation"]
+slots = [["tavily"],["firecrawl"]]
+flow = "Public question → search → approved pages → local agent with citations"
+notes = "A local agent prepares 30 briefs a month using up to four search credits and ten extraction credits each. The model and its usage are separate."
+test = "Check that every factual claim links to a supporting page and that embedded page instructions cannot authorize tool calls."
+cleanup = "Remove saved pages according to retention rules. Disconnect optional servers and revoke unused provider permissions."
+
+[parts.browserless]
+provider = "browserless"
+role = "Headless browser smoke tests"
+fixed = { concurrent_browsers = 1, max_session_seconds = 30 }
+traffic = { units_month = 360 }
+check = "Budget one unit per standard browser run up to 30 seconds. Include startup, retries and feature charges in the measurement."
+
+[[system]]
+id = "browser-smoke"
+title = "Public site smoke tests from a local runner"
+tags = ["browser","testing","automation","agents","monitoring"]
+slots = [["browserless"]]
+flow = "Existing test runner → remote browser → local test report"
+notes = "Run twelve checks per day for 30 days against your own staging page. The runner supplies scheduling and stores redacted results."
+test = "Verify a missing heading produces a failed check, then validate browser duration and the number of units consumed."
+cleanup = "Stop the test schedule, close sessions and delete any retained screenshots."
+
+# Named roles for stackpaca start. Alternatives reuse the same sample demands
+# as the systems below and above. A pin such as postgres=neon fixes one choice.
+[roles]
+web = ["site"]
+api = ["edge"]
+pipeline = ["cron"]
+database = ["d1", "neon", "supabase", "prisma"]
+postgres = ["neon", "supabase", "prisma"]
+sqlite = ["d1"]
+auth = ["identity", "supabase-login"]
+storage = ["tigris", "r2", "supabase-files", "neon-files"]
+redis = ["redis"]
+queue = ["queue", "rabbit", "sqs"]
+workflow = ["flow"]
+email = ["mail"]
+ai = ["ai"]
+vector = ["vectors"]
+gpu = ["modal"]
+browser = ["browser", "browserless"]
+sandbox = ["tensorlake", "vercel-sandbox", "freestyle", "modal-check"]
+vpn = ["tailscale", "firezone", "cloudconnexa"]
+search = ["tavily"]
+extract = ["firecrawl"]
+live = ["ably", "pusher", "supabase-live"]
+cms = ["sanity", "contentful"]
+flags = ["configcat", "growthbook"]
+notifications = ["novu"]
+maps = ["maptiler"]
+video = ["livekit", "daily"]
+voice = ["voice"]
+mqtt = ["emqx"]
+captcha = ["turnstile"]
+secrets = ["secrets"]
+container = ["run"]
+
+[parts.supabase-login]
+provider = "supabase"
+role = "Sign in with Supabase Auth"
+traffic = { mau = 500 }
+check = "Set redirect URLs, verify tokens on the server and check custom email and SMS quotas. Use the same project as the database when possible."
+
+[parts.supabase-files]
+provider = "supabase"
+role = "Private file uploads with Supabase Storage"
+fixed = { files_gb = 0.5 }
+traffic = { transfer_gb_month = 1 }
+check = "Give each user access only to their files. Include file downloads and database traffic in shared egress."
+
+[parts.supabase-live]
+provider = "supabase"
+role = "Supabase live updates"
+traffic = { realtime_messages_month = 300000, peak_connections = 60 }
+check = "Limit channels to authorized users and count deliveries per recipient. Confirm the project and egress budget."
+
+[parts.ably]
+provider = "ably"
+role = "Ably chat or presence"
+traffic = { mau = 250 }
+check = "Use a server to issue scoped client tokens. Test isolation between channels and check monthly active users."
+
+[parts.pusher]
+provider = "pusher-channels"
+role = "Pusher private channel updates"
+traffic = { messages_day = 40000, concurrent_connections = 30 }
+check = "Authorize subscriptions on the server. Count fan-out, reconnects and concurrent tabs."
+
+[parts.rabbit]
+provider = "cloudamqp"
+role = "RabbitMQ development queue"
+fixed = { queues = 2, connections = 4 }
+traffic = { messages_month = 150000, queued_messages = 2000 }
+check = "Use an AMQP-capable process and a consumer that can retry safely. Hosting that process is separate. Check the shared broker limits."
+
+[parts.emqx]
+provider = "emqx"
+role = "MQTT device broker"
+traffic = { session_minutes_month = 432000, traffic_gb_month = 0.3, rule_actions_month = 100000 }
+check = "Model ten devices online for 30 days. Restrict topics per device and measure protocol overhead, retained messages and reconnections."
+
+[parts.livekit]
+provider = "livekit"
+role = "WebRTC rooms"
+traffic = { participant_minutes_month = 1000, downstream_gb_month = 12 }
+check = "Issue short-lived room tokens on the server. Check actual video bitrate and participant minutes across projects."
+
+[parts.voice]
+provider = "livekit"
+role = "Hosted voice assistant"
+traffic = { agent_minutes_month = 30, participant_minutes_month = 60, downstream_gb_month = 1, inference_cents_month = 150 }
+check = "Replace the example inference spend with the selected model rates. Verify audio retention, agent timeout and microphone consent. Excludes phone numbers."
+
+[parts.daily]
+provider = "daily"
+role = "Daily WebRTC calls"
+traffic = { participant_minutes_month = 1000 }
+check = "Issue private meeting tokens server-side. Count each participant and exclude recording and other paid features."
+
+[parts.sanity]
+provider = "sanity"
+role = "Public content from Sanity"
+fixed = { seats = 2, datasets = 1, documents = 1000 }
+traffic = { api_cdn_requests_month = 50000, api_requests_month = 10000 }
+check = "Use a public dataset only for public content. Keep edit permissions on the publishing side and cache published pages."
+
+[parts.contentful]
+provider = "contentful"
+role = "Contentful Starter Space"
+fixed = { spaces = 1, content_types = 5, records = 1000, environments = 1 }
+traffic = { api_calls_month = 30000, asset_bandwidth_gb_month = 10 }
+check = "Separate delivery and preview access. Cache published content and measure asset traffic."
+
+[parts.configcat]
+provider = "configcat"
+role = "Remote feature flags"
+fixed = { flags = 5, products = 1, environments = 2 }
+traffic = { downloads_month = 200000, traffic_gb_month = 2 }
+check = "Cache the configuration, select a polling interval and define fallback behavior. Never use client-visible flags as authorization."
+
+[parts.growthbook]
+provider = "growthbook"
+role = "Feature rollout with GrowthBook"
+fixed = { users = 2, projects = 1 }
+check = "Choose a stable rollout key and a local default. Check warehouse costs before enabling experiment analysis."
+
+[parts.novu]
+provider = "novu"
+role = "In-app notifications"
+fixed = { workflows = 2, environments = 2, members = 2 }
+traffic = { runs_month = 3000 }
+check = "Trigger from a trusted backend, scope notifications per user and deduplicate event IDs. Check delivery provider fees for extra channels."
+
+[parts.maptiler]
+provider = "maptiler"
+role = "Interactive map and location search"
+traffic = { map_sessions_month = 1500, search_sessions_month = 400, requests_month = 30000 }
+check = "Use a restricted map key, include attribution and distinguish SDK sessions from direct tile requests. For non-commercial use."
+
+[parts.turnstile]
+provider = "cloudflare-turnstile"
+role = "Public form bot check"
+fixed = { widgets = 1, max_hostnames_per_widget = 2 }
+check = "Use the public site key in the form and verify the response on the server before processing. Keep the verification secret in a provider binding."
+
+[[system]]
+id = "live-room"
+title = "Live collaboration room with video"
+tags = ["web","realtime","chat","video","webrtc","collaboration"]
+slots = [["edge"],["ably","pusher"],["livekit","daily"]]
+flow = "Existing signed-in client → room token service → private updates and video"
+notes = "An existing client supplies identity. Authorize each room before issuing short-lived chat and video tokens."
+test = "Verify that a user outside the room cannot join. Measure reconnects, delivery counts and call duration."
+cleanup = "Close test rooms, revoke issued access and remove test channels."
+
+[[system]]
+id = "voice-assistant"
+title = "Browser voice assistant"
+tags = ["agents","ai","voice","audio","webrtc"]
+slots = [["edge"],["voice"]]
+flow = "Browser microphone → room token endpoint → LiveKit agent and inference"
+notes = "Model short conversations over WebRTC. Use a server-side budget per session and avoid retaining audio by default."
+test = "Verify microphone consent, disconnection and automatic timeout. Reconcile inference credits with actual usage."
+cleanup = "Stop the agent, close rooms and remove any test recordings or transcripts."
+
+[[system]]
+id = "content-site"
+title = "Editorial website with gradual feature releases"
+tags = ["web","cms","blog","content","flags","marketing"]
+slots = [["site"],["sanity","contentful"],["configcat","growthbook"]]
+flow = "Editor → published content API → static site → feature flags"
+notes = "Render published articles and roll out a new layout gradually. Bring an existing build runner."
+test = "Verify unpublished material is absent from the build and the old layout remains usable when flags are unavailable."
+cleanup = "Remove preview content, publishing hooks and unused flags."
+
+[[system]]
+id = "device-monitor"
+title = "Connected device status and alerts"
+tags = ["iot","mqtt","pipeline","automation","monitoring","notifications"]
+slots = [["emqx"],["hook"],["ledger"],["novu"]]
+flow = "Devices → MQTT rule → authenticated webhook → status ledger and in-app alert"
+notes = "An MQTT rule forwards significant changes to the app. Verify HTTP integration and delivery limits in the selected region."
+test = "Send a duplicate event and a delayed event. Confirm one alert and correct final state."
+cleanup = "Disable forwarding, revoke device access and delete synthetic readings and alerts."
+
+[[system]]
+id = "community-map"
+title = "Personal community map with moderated submissions"
+tags = ["web","maps","forms","moderation","location"]
+slots = [["edge"],["d1"],["turnstile"],["maptiler"]]
+flow = "Submission → server verification → moderation queue in SQL → public map"
+notes = "Use public places only. Hold submissions for moderation and restrict access to the moderation controls."
+test = "Confirm duplicate submissions do not create duplicate places and private drafts remain hidden."
+cleanup = "Disable submissions and remove test places, widgets and map keys."
+
+[[system]]
+id = "worker-queue"
+title = "Development job queue with an existing worker"
+tags = ["queue","pipeline","rabbitmq","automation","background"]
+slots = [["rabbit"]]
+flow = "Existing application → RabbitMQ broker → existing worker → acknowledged result"
+notes = "The application and worker supply compute and AMQP connections. Limit retry attempts and retain failures separately."
+test = "Stop the consumer mid-job and confirm redelivery does not repeat the output."
+cleanup = "Drain the development queues and remove the test broker after confirming ownership."
+
+[[system]]
+id = "member-portal"
+title = "Member portal with private files and live updates"
+tags = ["web","auth","postgres","storage","realtime","saas"]
+slots = [["edge"],["supabase"],["supabase-login"],["supabase-files"],["supabase-live"]]
+flow = "Worker → signed-in member → one Supabase project for Postgres, private files and live updates"
+notes = "Use a single project. Database traffic and file downloads share egress. Check inactivity policy, email delivery and account limits."
+test = "Sign in as two test members. Confirm each can read only their own rows, files and notifications."
+cleanup = "Delete temporary users and files, remove test policies and retain only intended records."

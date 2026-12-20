@@ -1,0 +1,25 @@
+{
+  "budget_usd": 0,
+  "private_network": true,
+  "components": [
+    {
+      "provider": "oracle-vcn",
+      "demand": {
+        "virtual_networks": 1
+      }
+    },
+    {
+      "provider": "oracle-compute",
+      "demand": {
+        "a1_ocpu_hours_month": 744,
+        "a1_gb_hours_month": 4464
+      }
+    },
+    {
+      "provider": "oracle-block-volume",
+      "demand": {
+        "combined_boot_and_data_gb": 50
+      }
+    }
+  ]
+}

@@ -1,0 +1,298 @@
+# Limits for named products only. Keys encode billing units and periods.
+# The planner combines repeated demands for one product within one account scope.
+# max_* metrics constrain a single item. Other meters consume a shared pool.
+# Pricing provenance and checked dates live on the linked provider entry.
+
+[cloudflare]
+behavior = "stop"
+meters = { worker_requests_day = 100000, max_cpu_ms = 10 }
+
+[cloudflare-d1]
+behavior = "stop"
+meters = { max_database_mb = 500, total_storage_mb = 5000, databases = 10, rows_read_day = 5000000, rows_written_day = 100000 }
+
+[cloudflare-r2]
+behavior = "metered"
+meters = { standard_gb_month = 10, class_a_month = 1000000, class_b_month = 10000000 }
+
+[cloudflare-queues]
+behavior = "stop"
+meters = { operations_day = 10000 }
+
+[cloudflare-workflows]
+behavior = "stop"
+meters = { worker_requests_day = 100000, steps_day = 3000, storage_gb_month = 1 }
+
+[cloudflare-vectorize]
+behavior = "stop"
+meters = { stored_dimensions = 5000000, queried_dimensions_month = 30000000 }
+
+[cloudflare-browser-run]
+behavior = "stop"
+meters = { minutes_day = 10 }
+
+[cloudflare-hyperdrive]
+behavior = "stop"
+meters = { queries_day = 100000 }
+
+[neon]
+behavior = "stop"
+meters = { storage_mb = 1000, organization_storage_mb = 20000, cu_hours_month = 100, branches = 10, transfer_gb_month = 5 }
+
+[neon-object-storage]
+behavior = "stop"
+meters = { objects_gb = 5, transfer_gb_month = 5 }
+
+[neon-claimable]
+behavior = "expires"
+meters = { storage_mb = 100, max_hours = 72, transfer_gb = 1 }
+
+[prisma-postgres-temporary]
+behavior = "expires"
+meters = { max_hours = 72 }
+
+[cloudflare-preview]
+behavior = "expires"
+meters = { max_hours = 1, max_database_mb = 100 }
+
+[railway-vm-preview]
+behavior = "expires"
+meters = { max_build_minutes = 60, max_ram_gb = 2, max_vcpu = 2 }
+
+[render-postgres]
+behavior = "expires"
+meters = { max_hours = 720, storage_mb = 1000 }
+
+[prisma-postgres]
+behavior = "stop"
+meters = { storage_mb = 2000, databases = 50, operations_month = 200000 }
+
+[supabase]
+behavior = "pause"
+meters = { storage_mb = 500, active_projects = 2, files_gb = 1, transfer_gb_month = 5, mau = 50000, realtime_messages_month = 2000000, peak_connections = 200, function_invocations_month = 500000 }
+
+[aiven]
+behavior = "pause"
+meters = { storage_mb = 1000 }
+
+[insforge]
+behavior = "pause"
+meters = { storage_mb = 500, files_gb = 1, transfer_gb_month = 5 }
+
+[upstash]
+behavior = "stop"
+meters = { storage_mb = 250, commands_month = 500000 }
+
+[tidb-cloud]
+behavior = "check_plan"
+meters = { row_gib = 25, column_gib = 25, request_units_month = 250000000 }
+
+[aws-aurora-dsql]
+behavior = "metered"
+meters = { dpu_month = 100000, storage_mb = 1000 }
+
+[b2]
+behavior = "metered"
+meters = { storage_gb = 10 }
+
+[tigris]
+behavior = "metered"
+meters = { standard_gb_month = 5, class_a_month = 10000, class_b_month = 100000 }
+
+[gcs]
+behavior = "metered"
+regions = ["us-west1","us-central1","us-east1"]
+meters = { standard_gb_month = 5, class_a_month = 5000, class_b_month = 50000 }
+
+[gcp]
+behavior = "metered"
+regions = ["us-west1","us-central1","us-east1"]
+meters = { e2_micro_months = 1, standard_disk_gb_month = 30, outbound_gb_month = 1 }
+
+[gcp-cloud-run]
+behavior = "metered"
+meters = { requests_month = 2000000, vcpu_seconds_month = 180000, gib_seconds_month = 360000 }
+
+[gcp-secret-manager]
+behavior = "metered"
+meters = { active_versions = 6, accesses_month = 10000 }
+
+[gcp-artifact-registry]
+behavior = "metered"
+meters = { storage_mb = 500 }
+
+[gcp-scheduler]
+behavior = "metered"
+meters = { jobs = 3 }
+
+[gcp-workflows]
+behavior = "metered"
+meters = { internal_steps_month = 5000, external_calls_month = 2000 }
+
+[gcp-pubsub]
+behavior = "metered"
+meters = { messages_gib_month = 10 }
+
+[aws-sqs]
+behavior = "metered"
+meters = { requests_month = 1000000 }
+
+[aws-eventbridge-scheduler]
+behavior = "metered"
+meters = { invocations_month = 14000000 }
+
+[oracle-compute]
+behavior = "check_plan"
+meters = { a1_ocpu_hours_month = 1500, a1_gb_hours_month = 9000, amd_micro_instances = 2 }
+
+[oracle-block-volume]
+behavior = "check_plan"
+meters = { combined_boot_and_data_gb = 200, volume_backups = 5 }
+
+[oracle-vcn]
+behavior = "check_plan"
+meters = { virtual_networks = 2 }
+
+[oracle-object-storage]
+behavior = "check_plan"
+meters = { storage_gb = 20, requests_month = 50000 }
+
+[modal]
+behavior = "metered"
+meters = { eligible_compute_usd_month = 30 }
+
+[fly]
+behavior = "whole_month"
+meters = { eligible_usd_month = 5 }
+
+
+# Optional services used in the systems library. Check the active subscription,
+# including whether exceeding a free allowance is blocked or billed.
+[cloudflare-kv]
+behavior = "stop"
+meters = { reads_day = 100000, writes_day = 1000, deletes_day = 1000, lists_day = 1000, storage_mb = 1000 }
+
+[cloudflare-workers-ai]
+behavior = "stop"
+meters = { neurons_day = 10000 }
+
+[aws-lambda]
+behavior = "metered"
+meters = { requests_month = 1000000, gb_seconds_month = 400000 }
+
+[firebase-firestore]
+behavior = "check_plan"
+meters = { storage_gib = 1, reads_day = 50000, writes_day = 20000, deletes_day = 20000, outbound_gib_month = 10 }
+
+[firebase-auth]
+behavior = "check_plan"
+meters = { standard_mau = 50000 }
+
+[resend]
+behavior = "check_plan"
+meters = { emails_day = 100, emails_month = 3000 }
+
+# Published plan allowances, independent of how strictly a limit is enforced.
+[tailscale]
+behavior = "check_plan"
+meters = { users = 6, tagged_resources = 50, ephemeral_minutes_month = 1000, acl_groups = 3 }
+
+[firezone]
+behavior = "check_plan"
+meters = { users = 6, service_accounts = 10 }
+
+[openvpn-cloudconnexa]
+behavior = "check_plan"
+meters = { seats = 3, connectors = 2 }
+
+[cloudflare-zero-trust]
+behavior = "check_plan"
+meters = { users = 50 }
+
+[tensorlake]
+behavior = "check_plan"
+meters = { concurrent_sandboxes = 1, max_session_minutes = 120, max_vcpu = 1, max_ram_gb = 1, max_disk_gb = 10 }
+
+[freestyle]
+behavior = "metered"
+meters = { vcpu_hours_month = 200, memory_gib_hours_month = 400, storage_gib_hours_month = 60000, transfer_gb_month = 50, concurrent_vms = 10, saved_vms = 10, snapshots = 10 }
+
+[vercel-sandbox]
+behavior = "pause"
+meters = { active_cpu_hours_month = 5, memory_gb_hours_month = 420, creations_month = 5000, transfer_gb_month = 20, drive_reads_gb_month = 30, drive_writes_gb_month = 30, snapshot_gb_lifetime = 15, drive_gb_lifetime = 15, concurrent_sandboxes = 10, max_session_minutes = 45 }
+
+[browserless]
+behavior = "pause"
+meters = { units_month = 1000, concurrent_browsers = 2, max_session_seconds = 120 }
+
+[browserbase]
+behavior = "check_plan"
+meters = { concurrent_browsers = 3, max_session_minutes = 15 }
+
+[activepieces]
+behavior = "check_plan"
+meters = { credits_month = 1000, users = 5 }
+
+[apify]
+behavior = "pause"
+meters = { platform_usd_month = 5 }
+
+[tavily]
+behavior = "check_plan"
+meters = { credits_month = 1000 }
+
+[firecrawl]
+behavior = "check_plan"
+meters = { credits_month = 1000 }
+
+[ably]
+behavior = "check_plan"
+meters = { mau = 500 }
+
+[pusher-channels]
+behavior = "check_plan"
+meters = { messages_day = 200000, concurrent_connections = 100 }
+
+[emqx]
+behavior = "metered"
+meters = { session_minutes_month = 1000000, traffic_gb_month = 1, rule_actions_month = 1000000 }
+
+[cloudamqp]
+behavior = "check_plan"
+meters = { messages_month = 1000000, connections = 20, queues = 100, queued_messages = 10000 }
+
+[livekit]
+behavior = "stop"
+meters = { agent_minutes_month = 1000, participant_minutes_month = 5000, downstream_gb_month = 50, inference_cents_month = 250 }
+
+[daily]
+behavior = "metered"
+meters = { participant_minutes_month = 10000 }
+
+[sanity]
+behavior = "check_plan"
+meters = { seats = 20, datasets = 2, documents = 10000, api_cdn_requests_month = 1000000, api_requests_month = 250000 }
+
+[contentful]
+behavior = "check_plan"
+meters = { spaces = 1, content_types = 25, environments = 2, records = 10000, api_calls_month = 100000, asset_bandwidth_gb_month = 50 }
+
+[configcat]
+behavior = "check_plan"
+meters = { flags = 10, environments = 2, products = 2, downloads_month = 5000000, traffic_gb_month = 20 }
+
+[growthbook]
+behavior = "check_plan"
+meters = { users = 3, projects = 1 }
+
+[novu]
+behavior = "check_plan"
+meters = { runs_month = 10000, workflows = 5, environments = 2, members = 3 }
+
+[maptiler]
+behavior = "check_plan"
+meters = { map_sessions_month = 5000, search_sessions_month = 1000, sessions_3d_month = 2000, requests_month = 100000, storage_gb = 5, files = 1 }
+
+[cloudflare-turnstile]
+behavior = "check_plan"
+meters = { widgets = 20, max_hostnames_per_widget = 10 }

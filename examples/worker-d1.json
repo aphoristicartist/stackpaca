@@ -1,0 +1,30 @@
+{
+  "budget_usd": 0,
+  "components": [
+    {
+      "provider": "cloudflare",
+      "demand": {
+        "worker_requests_day": 50000,
+        "max_cpu_ms": 5
+      },
+      "used": {
+        "worker_requests_day": 0
+      }
+    },
+    {
+      "provider": "cloudflare-d1",
+      "demand": {
+        "databases": 1,
+        "max_database_mb": 200,
+        "rows_read_day": 1500000,
+        "rows_written_day": 5000
+      },
+      "used": {
+        "databases": 0,
+        "total_storage_mb": 0,
+        "rows_read_day": 0,
+        "rows_written_day": 0
+      }
+    }
+  ]
+}

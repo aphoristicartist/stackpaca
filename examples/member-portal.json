@@ -1,0 +1,40 @@
+{
+  "components": [
+    {
+      "demand": {
+        "max_cpu_ms": 5,
+        "worker_requests_day": 10000
+      },
+      "provider": "cloudflare"
+    },
+    {
+      "demand": {
+        "active_projects": 1,
+        "storage_mb": 350,
+        "transfer_gb_month": 1
+      },
+      "provider": "supabase"
+    },
+    {
+      "demand": {
+        "mau": 500
+      },
+      "provider": "supabase"
+    },
+    {
+      "demand": {
+        "files_gb": 0.5,
+        "transfer_gb_month": 1
+      },
+      "provider": "supabase"
+    },
+    {
+      "demand": {
+        "peak_connections": 60,
+        "realtime_messages_month": 300000
+      },
+      "provider": "supabase"
+    }
+  ],
+  "lifetime": "recurring"
+}

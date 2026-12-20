@@ -1,0 +1,4 @@
+interface:
+  display_name: "Stackpaca"
+  short_description: "Combine free services for apps, agents and jobs"
+  default_prompt: "Use $stackpaca to inspect this project and combine recurring free services. Reuse my accounts, show the sign-ins and limits and stop before making changes."

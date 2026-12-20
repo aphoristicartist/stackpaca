@@ -1,0 +1,13 @@
+{
+  "budget_usd": 0,
+  "components": [
+    {
+      "category": "object-storage",
+      "demand": {
+        "standard_gb_month": 8,
+        "class_a_month": 200000,
+        "class_b_month": 3000000
+      }
+    }
+  ]
+}

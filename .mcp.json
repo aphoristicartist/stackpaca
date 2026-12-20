@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "stackpaca": {
+      "type": "stdio",
+      "command": "stackpaca",
+      "args": ["mcp", "--read-only"]
+    }
+  }
+}

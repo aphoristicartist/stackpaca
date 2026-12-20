@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Stackpaca · System explorer</title>
+<style>
+:root{--bg:#f4f6f5;--ink:#152f35;--muted:#50666b;--sea:#006953;--line:#dbe3df;--lime:#caf578;--red:#ad3617;--pale:#e3f3eb;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#102e32;color:white}header>div,main{max-width:1540px;margin:auto;padding:0 4vw}
+header>div,.title,.row,nav,.split{display:flex;align-items:center;gap:12px}header>div{min-height:68px}
+.logo{font-size:21px;font-weight:720;letter-spacing:-1px}.trail{opacity:.73;border-left:1px solid #486265;padding-left:16px;margin-left:5px}
+#count{margin-left:auto;font:12px var(--mono);color:#d6e5df}
+small,.dim{color:var(--muted);font-size:13px}.tag,label, .num{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+main{display:grid;grid-template-columns:264px minmax(0,1fr);gap:clamp(20px,3.3vw,58px);padding-top:32px;padding-bottom:64px}
+button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{background:white;border:1px solid #c8d6d1;padding:8px 12px;border-radius:7px;line-height:1.4;font-size:13px;font-weight:580}button:hover{border-color:var(--sea);background:#eefff6}button:disabled{cursor:default;opacity:.55}
+:focus-visible{outline:3px solid #c08127;outline-offset:2px}
+aside{position:sticky;top:18px;align-self:start;max-height:calc(100vh - 42px);display:flex;flex-direction:column;min-height:0}
+#filter,#topic{background:white;border:1px solid #cbd8d3;width:100%;padding:11px 13px;border-radius:8px;margin:7px 0 3px;font-size:14px}
+.checkbox{display:flex;gap:7px;align-items:center;text-transform:none;letter-spacing:normal;font:14px -apple-system,BlinkMacSystemFont,sans-serif;margin:10px 0 16px}
+input[type=checkbox],input[type=range]{accent-color:var(--sea)}
+#list{overflow-y:auto;overscroll-behavior:contain;padding:0 5px 6px 0;margin-top:9px;scrollbar-width:thin;scrollbar-color:#c1cdc8 transparent}
+.item{display:flex;justify-content:space-between;border:1px solid transparent;width:100%;background:none;text-align:left;align-items:center;min-height:48px;margin:2px 0;padding:9px 10px;gap:12px;font-size:14px;font-weight:500}
+.item[aria-pressed=true]{background:#d8ede3;color:#004c3a;font-weight:650}
+.item span{font:12px var(--mono);color:var(--muted)}
+article{min-width:0}h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,3.2vw,46px);line-height:1.08;letter-spacing:-.045em;margin:10px 0 13px;font-weight:675}h2{font-weight:640;font-size:21px;letter-spacing:-.03em}h3{font-size:15px}
+#kind{color:var(--sea)}#notes{max-width:85ch;color:var(--muted)}
+nav,.row{flex-wrap:wrap;gap:7px}nav:empty,#pins:empty{display:none}
+nav{margin-top:16px}nav button{font:12px var(--mono);overflow-wrap:anywhere}nav button[aria-pressed=true]{background:#15483f;color:white}
+.split{justify-content:space-between;flex-wrap:wrap}#pin{color:var(--sea);flex-shrink:0}#pins{padding:10px 0}#pins button{background:var(--pale)}
+#flow{margin:19px 0;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#flow span{border:1px solid var(--line);border-radius:7px;background:white;padding:9px 12px;font-size:14px;font-weight:560}
+#flow b{color:#628a78;font-weight:500}
+.panel{border:1px solid var(--line);border-radius:14px;background:white;margin-top:16px;padding:clamp(16px,2vw,26px);box-shadow:0 2px 3px #162e2604}
+.columns{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+#roles>div{padding:16px 0;border-bottom:1px solid #e1e8e5}#roles>div:last-child{border-bottom:0;padding-bottom:0}#roles p,#tests p{font-size:14px;color:var(--muted);margin:6px 0}
+a{color:var(--sea);text-underline-offset:3px;font-size:13px}
+#roles code,#roles em{font:12px var(--mono);display:inline-block;color:var(--sea);margin-top:5px;overflow-wrap:anywhere}#roles em{font-size:13px;line-height:1.45}
+#scale{width:100%;margin:13px 0 4px}#multiple{font-size:25px;letter-spacing:-1px;color:var(--sea)}
+#result{background:var(--pale);color:#125d4a;margin:14px 0 8px;padding:12px 15px;border-radius:9px;font-size:14px;font-weight:600}
+#result.over{color:var(--red);background:#ffede4}
+.meter{margin:17px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}.meter span{font-size:14px;font-weight:550;overflow-wrap:anywhere}.meter small{font:12px/1.45 var(--mono);grid-column:1/-1;overflow-wrap:anywhere}.meter b{font:600 14px var(--mono);color:var(--sea)}
+.meter i{display:block;grid-column:1/-1;height:6px;background:#e6eeea;border-radius:6px;overflow:hidden}.meter u{display:block;height:100%;background:#16856f}.meter.over u{background:#d95226}.meter.over b{color:var(--red)}
+details,details li{margin:12px 0 0}summary{cursor:pointer;color:var(--sea);font-size:14px;font-weight:600}details ul{padding-left:18px;font-size:14px;color:var(--muted)}#tests{display:grid;grid-template-columns:1fr 1fr;gap:24px}#tests .tag{display:block;margin-bottom:8px}
+.terminal{background:#123438;color:white;border-radius:12px;padding:18px 22px;margin-top:15px}
+.terminal .tag{color:#c6d8d3}.terminal code{display:block;font:14px/1.65 var(--mono);color:var(--lime);overflow-wrap:anywhere;margin:7px 0}.terminal button{background:transparent;color:white;border-color:#789c94}
+.terminal small{color:#cad9d6}
+#cards{min-height:62px}
+footer{font-size:13px;color:var(--muted);margin-top:16px}
+@media(max-width:1040px){.columns{grid-template-columns:1fr;gap:0}main{grid-template-columns:218px minmax(0,1fr)}.columns>div:nth-child(2){grid-row:1}}
+@media(max-width:720px){.trail{display:none}header>div{min-height:55px}#count{font-size:10px;text-align:right;line-height:1.45}.logo{font-size:19px}main{display:block;padding-top:18px}aside{position:static;max-height:none;margin-bottom:22px}#filter,#topic{padding:8px}#list{display:flex;overflow-x:auto;padding:0 0 7px}.item{width:auto;flex-shrink:0;font-size:13px;min-height:38px}.checkbox{margin:6px 0 11px}#tests{grid-template-columns:1fr;gap:8px}#flow{gap:6px}#flow span{padding:6px 9px;font-size:13px}.title{flex-wrap:wrap}nav{max-height:145px;overflow:auto}}
+</style>
+</head>
+<body>
+<header><div>
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#caf578" d="M2 10 16 3 30 10 16 17z"/><path fill="none" stroke="#caf578" stroke-width="2.4" d="m3 16 13 6.5L29 16M3 22l13 6.5L29 22"/></svg>
+<span class="logo">Stackpaca</span><span class="trail">System explorer</span><span id="count"></span>
+</div></header>
+<main>
+<aside>
+<label for="filter">Find a system</label>
+<input id="filter" type="search" placeholder="Try Postgres, RAG, queue…">
+<select id="topic" aria-label="Type of system"><option value="">All use cases</option><option value="web">Web applications</option><option value="agents">AI and agents</option><option value="data">Data and storage</option><option value="automation">Automation</option><option value="app">Mobile and realtime</option><option value="infra">Private infrastructure</option><option value="preview">Temporary environments</option></select>
+<label class="checkbox"><input type="checkbox" id="nocard"> Only card-free labels</label>
+<div class="tag" id="matches"></div><div id="list"></div>
+</aside>
+<article>
+<div id="empty" hidden>Nothing matches. Try a different search or fewer filters.</div>
+<div id="design">
+<div class="split"><div class="tag" id="kind"></div><button id="pin">+ Pin to plan</button></div>
+<h1 id="title"></h1>
+<p id="notes"></p>
+<nav id="variants" aria-label="Provider combinations"></nav>
+<div id="flow"></div>
+<div id="pins" class="row"></div>
+<div class="columns">
+<div>
+<section class="panel"><div class="split"><h2>Building blocks</h2><span class="tag" id="partCount"></span></div><div id="roles"></div></section>
+<section class="panel" id="tests"></section>
+</div>
+<div>
+<section class="panel">
+<div class="split"><h2>Shared quotas</h2><strong id="multiple"></strong></div>
+<div class="dim" id="scope"></div>
+<input id="scale" aria-label="Traffic multiplier" type="range" min="1" max="12" step="1" value="1">
+<div class="split dim"><span>1× base traffic</span><span>12×</span></div>
+<div id="result" aria-live="polite"></div>
+<div class="dim" id="quote"></div>
+<div id="meters"></div>
+<details id="rest"><summary id="restTitle"></summary><div id="more"></div></details>
+<details id="risks"><summary>Remaining checks</summary><ul id="riskList"></ul></details>
+</section>
+<div class="terminal">
+<div class="split"><div class="tag">Run this simulation</div><button id="copy">Copy</button></div>
+<code id="command"></code><small>Remove <b>--assume-empty</b> to keep existing usage unknown.</small>
+</div>
+</div>
+</div>
+<footer>Offline model • One billing scope per product. Each design adds its own allocations. The slider scales traffic and paid quantities. Verify account eligibility, live usage and costs before provisioning. Only individual managed resources have an apply path.</footer>
+</div>
+</article>
+</main>
+<script id="data" type="application/json">__OFFLINE_DATA__</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const {designs,library,version} = JSON.parse(el("data").textContent);
+const fmt = n => n.toLocaleString("en-US",{maximumFractionDigits:3});
+const escapeHtml = s => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const byId = id => designs.find(d=>d.id===id);
+const pins = new Set();
+let active=byId(location.hash.slice(1)) || byId("agent-runner") || designs[0];
+let visible=[];
+const label=d=>d.quoted ? "Paid example" : d.lifetime==="ephemeral" ? "Temporary" : "Recurring allowances";
+el("count").textContent=library.families+" systems  /  "+library.combinations+" designs  /  v"+version;
+function filter(){
+ const terms=el("filter").value.trim().toLowerCase().split(/\s+/);
+ const topic=el("topic").value;
+ visible=designs.filter(d=>{
+  const text=[d.id,d.title,d.flow,...d.tags,...d.roles.map(r=>r.provider+" "+r.role)].join(" ").toLowerCase();
+  return terms.every(t=>text.includes(t)) && (!topic||d.tags.includes(topic)) && (!el("nocard").checked||d.roles.every(r=>r.card_required===false));
+ });
+ const exact=visible.find(d=>d.id===terms.join(" "));
+ if(exact)active=exact;
+ else if(visible.length&&!visible.includes(active))active=visible[0];
+ render();
+}
+function render(){
+ const groups=new Map();
+ for(const d of visible){
+  if(!groups.has(d.family))groups.set(d.family,[]);
+  groups.get(d.family).push(d);
+ }
+ el("matches").textContent=visible.length+" designs · "+groups.size+" systems";
+ const listY=el("list").scrollTop, listX=el("list").scrollLeft;
+ el("list").innerHTML="";
+ for(const group of groups.values()){
+  const b=document.createElement("button");
+  b.className="item";
+  b.setAttribute("aria-pressed",String(group.includes(active)));
+  b.innerHTML=escapeHtml(group[0].title)+"<span>"+group.length+"</span>";
+  b.onclick=()=>{if(!group.includes(active))active=group[0];render();};
+  el("list").append(b);
+ }
+ el("list").scrollTop=listY;el("list").scrollLeft=listX;
+ el("empty").hidden=!!visible.length;
+ el("design").hidden=!visible.length;
+ if(!visible.length)return;
+ const d=active;
+ el("kind").textContent=label(d)+"  /  "+d.id;
+ el("title").textContent=d.title;
+ el("notes").textContent=d.notes;
+ el("flow").innerHTML=d.flow.split(" → ").map(s=>"<span>"+escapeHtml(s)+"</span>").join('<b aria-hidden="true">→</b>');
+ el("variants").innerHTML="";
+ const variants=groups.get(d.family);
+ if(variants.length>1){
+  for(const other of variants){
+   const b=document.createElement("button");
+   b.textContent=other.id.split("/").slice(1).join(" + ");
+   b.setAttribute("aria-pressed",String(d===other));
+   b.onclick=()=>{active=other;render()};
+   el("variants").append(b);
+  }
+ }
+ el("partCount").textContent=d.roles.length+" parts";
+ el("roles").innerHTML=d.roles.map(r=>`<div>
+   <div class="split"><h3>${escapeHtml(r.role)}</h3><a target="_blank" rel="noopener noreferrer" href="${escapeHtml(r.pricing)}">Pricing ↗</a></div>
+   <code>${escapeHtml(r.provider)} · ${r.card_required===true?"card required":r.card_required===false?"card-free label":"check card"}</code>
+   <p>${escapeHtml(r.check)}</p>
+   <small>${r.managed_resource?"Managed · "+escapeHtml(r.managed_resource):"Integrate separately"} · ${r.inventory.length?"Inventory adapter":"Check manually"}</small>
+ </div>`).join("");
+ el("tests").innerHTML=`<div><span class="tag">Verify</span><p>${escapeHtml(d.acceptance_test)}</p></div><div><span class="tag">Retire</span><p>${escapeHtml(d.cleanup)}</p></div>`;
+ el("pin").textContent=pins.has(d)?"Unpin from plan":"+ Pin to plan";
+ el("pin").disabled=pins.size>=7&&!pins.has(d);
+ el("pins").innerHTML="";
+ for(const p of pins){
+  const b=document.createElement("button");
+  b.textContent=p.id+"  ×";
+  b.setAttribute("aria-label","Remove "+p.id+" from pinned designs");
+  b.onclick=()=>{pins.delete(p);render()};
+  el("pins").append(b);
+ }
+ compute();
+}
+function compute(){
+ const stack=Array.from(new Set([...pins,active]));
+ const load=Number(el("scale").value);
+ const mixed=stack.some(d=>d.lifetime!==active.lifetime);
+ const meters=new Map(),risks=new Set();
+ let quote=0;
+ for(const d of stack){
+  for(const r of d.metrics){
+   const item=meters.get(r.id)||{...r,amount:0};
+   const n=r.base*(r.variable?load:1);
+   item.amount=r.id.split(".").pop().startsWith("max_")?Math.max(item.amount,n):item.amount+n;
+   item.amount=Number(item.amount.toFixed(8));
+   meters.set(r.id,item);
+  }
+  for(const risk of d.unknowns)risks.add(risk);
+  quote+=d.quoted*load;
+ }
+ const sorted=[...meters.values()].sort((a,b)=>b.amount/b.limit-a.amount/a.limit);
+ const over=sorted.filter(r=>r.amount>r.limit);
+ const bottleneck=sorted.find(r=>r.variable);
+ el("multiple").textContent=load+"×";
+ el("scope").textContent=stack.length+" selected · Includes current design · Empty-account example";
+ el("result").className=over.length||mixed?"over":"";
+ const breakdown=bottleneck?" First traffic limit at "+(Math.floor((bottleneck.limit*load)/bottleneck.amount+1e-9)+1)+"× on "+bottleneck.id.replaceAll("_"," ")+".":"";
+ el("result").textContent=mixed?"Unpin previews to model recurring work separately.":over.length?over.length+" allowance"+(over.length===1?"":"s")+" exceeded. Check the highlighted meters.":"Within the sample quotas."+breakdown;
+ el("quote").textContent=mixed?"":quote?"Synthetic rental subtotal $"+quote.toFixed(2)+" before additional costs.":"Actual spend and remaining quota are unknown.";
+ const bars=mixed?[]:sorted.map(r=>{
+  const [provider,key]=r.id.split(".");
+  const pct=100*r.amount/r.limit;
+  return `<div class="meter ${r.amount>r.limit?"over":""}"><span>${escapeHtml(key.replaceAll("_"," "))}</span><b>${pct<0.1&&pct>0?"&lt;0.1":fmt(Number(pct.toFixed(1)))}%</b>
+  <i><u style="width:${Math.min(100,pct)}%"></u></i><small>${escapeHtml(provider)} · ${fmt(r.amount)} / ${fmt(r.limit)}${r.variable?"":" · fixed"}</small></div>`;
+ });
+ el("meters").innerHTML=bars.slice(0,5).join("");
+ el("more").innerHTML=bars.slice(5).join("");
+ el("rest").hidden=bars.length<=5;
+ el("restTitle").textContent="Show all "+bars.length+" meters";
+ el("riskList").innerHTML=[...risks].map(r=>"<li>"+escapeHtml(r)+"</li>").join("");
+ el("risks").hidden=mixed||!risks.size;
+ el("command").textContent=mixed?"Plan the two lifetimes separately.":"stackpaca systems plan "+stack.map(d=>d.id).join(" ")+" --load "+load+" --assume-empty --json";
+ el("copy").disabled=mixed;
+ el("copy").textContent="Copy";
+}
+el("filter").oninput=filter;
+el("topic").onchange=filter;
+el("nocard").onchange=filter;
+el("scale").oninput=compute;
+el("pin").onclick=()=>{if(pins.has(active))pins.delete(active);else pins.add(active);render()};
+el("copy").onclick=async()=>{
+ try{await navigator.clipboard.writeText(el("command").textContent);el("copy").textContent="Copied";}
+ catch{const r=document.createRange();r.selectNodeContents(el("command"));const s=getSelection();s.removeAllRanges();s.addRange(r);el("copy").textContent="Text selected";}
+};
+filter();
+</script>
+</body>
+</html>
