@@ -6,7 +6,7 @@ Tell **Codex** or **Claude Code** what you want to ship and what you can spend. 
 
 > I run a photography club. Build a gallery where each member sees only their own photos. I won’t add a credit card. What would we outgrow first?
 
-[Explore the resource map](https://aphoristicartist.github.io/stackpaca/) · [See the gallery plan](#how-stackpaca-chooses) · [Browse 85 example designs](research/systems.md)
+[Explore the resource map](#explore-the-resource-map) · [See the gallery plan](#how-stackpaca-chooses) · [Browse 85 example designs](research/systems.md)
 
 ## Get started
 
@@ -36,13 +36,19 @@ Stackpaca gives your agent one way to answer that question across **573 services
 
 For the gallery, Stackpaca compares **18 card-free combinations** using sample traffic and no prior account setup.
 
-[![Cloudflare Workers serves the gallery. Supabase handles sign-in, photo records and private files in one project. Database responses and photo downloads share a transfer limit.](docs/gallery.svg)](https://aphoristicartist.github.io/stackpaca/#example/gallery)
+![Cloudflare Workers serves the gallery. Supabase handles sign-in, photo records and private files in one project. Database responses and photo downloads share a transfer limit.](docs/gallery.svg)
 
 - **Filter.** Keep any provider you require. Skip expiring credits for recurring work. A no-card request rules out offers with unclear card requirements.
-- **Compare.** Check shared limits, then favor less setup and fewer accounts among viable options. Here, one Supabase project covers three features. [See what changes if you keep Neon.](https://aphoristicartist.github.io/stackpaca/#example/neon)
-- **Find the breaking point.** In this example, database responses and downloads each use 1 GB a month. Together they use 2 GB of the modeled 5 GB allowance. [Triple the traffic](https://aphoristicartist.github.io/stackpaca/#example/gallery/3) and the total reaches 6 GB. All 18 options hit a limit, so setup stops.
+- **Compare.** Check shared limits, then favor less setup and fewer accounts among viable options. Here, one Supabase project covers three features. Keeping an existing Neon database narrows the field to six combinations.
+- **Find the breaking point.** In this example, database responses and downloads each use 1 GB a month. Together they use 2 GB of the modeled 5 GB allowance. Triple the traffic and the total reaches 6 GB. All 18 options hit a limit, so setup stops.
 
-[Check Supabase pricing](https://supabase.com/pricing) · [Follow a shared quota](https://aphoristicartist.github.io/stackpaca/#service/cloudflare-workflows) · [See the ranking rules](CLI.md#how-mixed-stacks-are-ranked)
+[Check Supabase pricing](https://supabase.com/pricing) · [See the ranking rules](CLI.md#how-mixed-stacks-are-ranked)
+
+## Explore the resource map
+
+[Download the project ZIP](https://github.com/aphoristicartist/stackpaca/archive/refs/heads/main.zip), unzip it and open `docs/index.html` in your browser. The map works offline without installing Stackpaca.
+
+Choose **Members’ gallery** and switch traffic to **3×** to see which limit breaks first. Switch to **Gallery with Neon** to see what changes when you keep your database. Select any service to follow its connections, then choose **Copy agent prompt** to bring the plan into your project.
 
 ## What stays in your hands
 

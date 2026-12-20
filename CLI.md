@@ -1,6 +1,6 @@
 # Stackpaca reference
 
-[Start with your coding agent](README.md) · [Agent installation](INSTALL.md) · [Interactive resource map](https://aphoristicartist.github.io/stackpaca/)
+[Start with your coding agent](README.md) · [Agent installation](INSTALL.md) · [Interactive resource map](README.md#explore-the-resource-map)
 
 This reference covers the commands, permissions and data behind the skill. Use it to debug a setup, write an integration or work directly in a terminal.
 
@@ -33,7 +33,7 @@ The [composition planner](src/systems/compose.rs) handles a mix of roles, design
 3. Sort by these criteria in order. Prefer unblocked workloads, fewer failed checks, fewer accounts requiring a card or with unknown card rules, fewer accounts without local setup hints, fewer total accounts, fewer distinct products and fewer unresolved checks. Earlier criteria win. Ties keep the original candidate order. Account records and installed tools are hints. Verify access before use.
 4. Return the selected combination, up to three unblocked alternatives and any exclusions or unknowns. If every combination is blocked, the first result explains the problem and setup stops. Above 512 combinations, the planner can trim intermediate choices to the best 32. Check `exhaustive` before claiming a global best.
 
-The [resource map](https://aphoristicartist.github.io/stackpaca/) uses results from the actual CLI with an isolated empty profile. Its example traffic is synthetic. The app never reads your accounts.
+The [resource map](README.md#explore-the-resource-map) uses results from the actual CLI with an isolated empty profile. Its example traffic is synthetic. The app never reads your accounts.
 
 ## Find a free tier
 
