@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Explore which cloud services share accounts and limits. Follow a Stackpaca recommendation from a builder’s request to a working plan."
+    />
+    <title>Resource map · Stackpaca</title>
+    <link rel="stylesheet" href="map.css" />
+    <script defer src="data.js"></script>
+    <script defer src="map.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Main navigation">
+        <a class="brand" href="#example/gallery" aria-label="Stackpaca gallery example">
+          <svg viewBox="0 0 42 42" width="37" height="37" aria-hidden="true">
+            <rect width="42" height="42" rx="11" fill="#d4f776" />
+            <path fill="#142f30" d="M8 31V18l3-4v-4l4-4 4 6h4l4-6 4 4v8l5 4v6l-6 3h-6v6H12v-6Z" />
+            <path fill="#d4f776" d="M23 23h9v3l-4 2h-5l-2-2z" />
+            <circle fill="white" cx="24" cy="18" r="1.8" /></svg
+          >Stackpaca</a
+        >
+        <span class="divider"></span><span class="trail">Resource map</span>
+        <a class="get" href="https://github.com/aphoristicartist/stackpaca#get-started"
+          >Get started <span aria-hidden="true">↗</span></a
+        >
+        <a href="https://github.com/aphoristicartist/stackpaca">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+    <main>
+      <aside id="library" aria-label="Resource library">
+        <div class="apart">
+          <h2>Explore</h2>
+          <button id="close" class="mobile">Close</button>
+        </div>
+        <label class="search"
+          ><svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true">
+            <circle cx="9" cy="9" r="6.5" />
+            <path d="m14 14 6 6" />
+          </svg>
+          <input
+            id="query"
+            aria-label="Search resources"
+            type="search"
+            autocomplete="off"
+            placeholder="Search services…"
+            maxlength="120"
+          /><kbd>/</kbd>
+        </label>
+        <select id="type" aria-label="Resource type"></select>
+        <div class="checks" id="checks">
+          <label><input id="free" type="checkbox" /> Free tier</label>
+          <label><input id="card" type="checkbox" /> No card</label>
+        </div>
+        <div class="apart">
+          <small id="count" aria-live="polite"></small><button id="reset">Reset</button>
+        </div>
+        <div id="results"></div>
+      </aside>
+      <section class="content">
+        <button class="mobile" id="open" aria-controls="library" aria-expanded="false">
+          Browse or search the map
+        </button>
+        <div id="examples" class="tabs" aria-label="Sample projects">
+          <a href="#example/gallery">Members’ gallery</a><a href="#example/neon">Gallery with Neon</a
+          ><a href="#example/reports">Daily reports</a>
+        </div>
+        <div class="intro">
+          <div>
+            <div class="label" id="kind"></div>
+            <h1 id="title" tabindex="-1"></h1>
+            <p id="description"></p>
+          </div>
+          <button id="copy">Copy agent prompt</button>
+        </div>
+        <div id="promptFallback" hidden>
+          <label
+            >Copy this prompt into your coding agent<textarea readonly rows="4" id="prompt"></textarea>
+          </label>
+        </div>
+        <div class="panel">
+          <div class="bar">
+            <div id="summary"></div>
+            <div id="load" aria-label="Sample traffic"></div>
+          </div>
+          <div id="network">
+            <svg id="wires" aria-hidden="true"></svg>
+            <div id="graph"></div>
+          </div>
+          <div class="hint" id="hint"></div>
+        </div>
+        <div id="explain" aria-live="polite"></div>
+        <details id="rules">
+          <summary>How does Stackpaca choose a stack?</summary>
+          <ol>
+            <li>
+              <strong>Match the task.</strong> The agent identifies the features you need. Each role has a
+              shortlist of products with modeled demand. The full catalog also includes products you can
+              investigate separately.
+            </li>
+            <li>
+              <strong>Keep your constraints.</strong> Required providers stay fixed. Recurring plans exclude
+              trial credits. The examples here require explicit card-free access.
+            </li>
+            <li>
+              <strong>Check the whole workload.</strong> Stackpaca combines demand on shared quotas. Traffic
+              changes with the multiplier. Fixed storage stays fixed. Unknown consumption still needs an
+              account check.
+            </li>
+            <li>
+              <strong>Rank the options.</strong> Unblocked plans come first, followed by fewer failed checks,
+              fewer uncertain or required cards, less new setup, fewer accounts, fewer products and fewer
+              unresolved checks. Ties keep catalog order. Large searches can use a shortlist above 512
+              combinations.
+            </li>
+          </ol>
+          <p>
+            These examples use an empty local profile. Your existing setup can change the ranking.
+            <a
+              href="https://github.com/aphoristicartist/stackpaca/blob/main/CLI.md#how-mixed-stacks-are-ranked"
+              >Read the exact ranking rules ↗</a
+            >
+          </p>
+        </details>
+        <footer id="foot"></footer>
+      </section>
+    </main>
+    <noscript
+      >This interactive map requires JavaScript.
+      <a href="https://github.com/aphoristicartist/stackpaca/blob/main/research/catalog.md"
+        >Browse the full catalog on GitHub.</a
+      ></noscript
+    >
+  </body>
+</html>

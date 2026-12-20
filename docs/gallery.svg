@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="398" viewBox="0 0 1040 398" role="img" aria-labelledby="title desc">
+  <title id="title">How Stackpaca plans a members’ gallery</title>
+  <desc id="desc">A website on Cloudflare Workers connects to one Supabase project for photo records, sign-in and private files. Database traffic and file downloads share a transfer allowance. The example fits at normal traffic and exceeds it at three times the load.</desc>
+  <defs>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="#d9ded8"/></pattern>
+    <style>
+      text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;fill:#152e2e;font-size:21px;font-weight:600}
+      .key{font:600 15px ui-monospace,Menlo,monospace;letter-spacing:1.6px;fill:#486560}
+      .note{font-size:18px;fill:#486560;font-weight:400}
+      .line{fill:none;stroke:#147a63;stroke-width:3.5}
+      .port{fill:#fff;stroke:#147a63;stroke-width:3}
+      .icon{stroke:#28554e;stroke-linecap:round;stroke-linejoin:round;stroke-width:2;fill:none}
+    </style>
+  </defs>
+  <rect width="1040" height="398" rx="22" fill="#f4f6ef"/>
+  <rect width="1040" height="398" rx="22" fill="url(#dots)"/>
+  <text class="key" x="38" y="45">WHAT MEMBERS NEED</text>
+  <text class="key" x="386" y="45">WHERE IT RUNS</text>
+  <text class="key" x="744" y="45">WHAT TO CHECK</text>
+  <g stroke="#c7d5cd" stroke-width="1.4" fill="white">
+    <rect x="36" y="72" width="254" height="58" rx="11"/>
+    <rect x="36" y="151" width="254" height="58" rx="11"/>
+    <rect x="36" y="230" width="254" height="58" rx="11"/>
+    <rect x="36" y="309" width="254" height="58" rx="11"/>
+    <rect x="385" y="72" width="262" height="58" rx="11" fill="#d6f6db" stroke="#96c7a7"/>
+    <rect x="385" y="192" width="262" height="134" rx="13" fill="#d6f6db" stroke="#96c7a7"/>
+    <rect x="742" y="72" width="262" height="58" rx="11"/>
+    <rect x="742" y="151" width="262" height="216" rx="13"/>
+  </g>
+  <path class="line" d="M290 101H385M647 101H742M290 180C344 180 328 226 385 226M290 259H385M290 338C344 338 328 292 385 292M647 259H742"/>
+  <g class="port"><circle cx="385" cy="101" r="5"/><circle cx="385" cy="226" r="5"/><circle cx="385" cy="259" r="5"/><circle cx="385" cy="292" r="5"/><circle cx="742" cy="101" r="5"/><circle cx="742" cy="259" r="5"/></g>
+  <g class="icon">
+    <rect x="56" y="91" width="26" height="20" rx="3"/><path d="M56 97H82M61 94H62"/>
+    <circle cx="69" cy="175" r="5"/><path d="M59 190C59 180 79 180 79 190Z"/>
+    <ellipse cx="69" cy="252" rx="11" ry="4"/><path d="M58 252V266C58 272 80 272 80 266V252M58 259C58 265 80 265 80 259"/>
+    <rect x="56" y="328" width="26" height="20" rx="3"/><circle cx="63" cy="334" r="2"/><path d="M58 347L65 340L68 343L75 336L82 343"/>
+  </g>
+  <text x="96" y="108">Gallery website</text><text x="96" y="187">Member sign-in</text>
+  <text x="96" y="266">Photo records</text><text x="96" y="345">Private files</text>
+  <text x="516" y="108" text-anchor="middle">Cloudflare Workers</text>
+  <text x="516" y="238" text-anchor="middle" style="font-size:25px">Supabase</text>
+  <text x="516" y="267" text-anchor="middle" class="note">One project for Auth,</text>
+  <text x="516" y="291" text-anchor="middle" class="note">Postgres and Storage</text>
+  <text x="873" y="108" text-anchor="middle">Daily requests</text>
+  <text x="762" y="186">Shared transfer</text>
+  <text x="762" y="213" class="note">Database responses</text>
+  <text x="762" y="237" class="note">+ photo downloads</text>
+  <rect x="762" y="258" width="222" height="37" rx="7" fill="#e3f5e7"/><text x="774" y="283" style="font-size:17px;fill:#13604b">1×   Check usage</text>
+  <rect x="762" y="304" width="222" height="37" rx="7" fill="#ffe6d6"/><text x="774" y="329" style="font-size:17px;fill:#933c17">3×   Over the limit</text>
+</svg>

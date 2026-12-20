@@ -20,3 +20,9 @@ python3 scripts/check_systems.py &&
 node scripts/check_explorer.mjs &&
 target/debug/stackpaca systems explore > research/systems.html
 ```
+
+## Public resource map
+
+GitHub Pages publishes `docs/` from `main`. After changes to the catalog, quota ownership, role selection or designs, run `cargo build --locked && python3 scripts/resource_map.py`. The generator runs the CLI in an empty profile and writes only public fields to `docs/data.js`. Use `python3 scripts/resource_map.py --check` to detect drift.
+
+Review the example decisions, selected providers and counts in [the README](../README.md), [gallery diagram](../docs/gallery.svg) and [map](../docs/map.js). Open `docs/index.html` locally. With Playwright and Chrome available, `node scripts/check_resource_map.cjs` tests graph links and controls offline. Add `--live` after publishing to check GitHub Pages. Check all three traffic levels, pinned Neon, a shared quota and a service without a quota model.

@@ -8,6 +8,7 @@ license = "MIT"
 # Ship the CLI, skill, catalog and fixtures. Keep private machine notes out of packages.
 include = [
     "Cargo.toml", "Cargo.lock", "README.md", "AGENTS.md", "CLAUDE.md", "catalog/AGENTS.md",
+    "CLI.md", "INSTALL.md", "docs/gallery.svg", ".agents/NEON-LICENSE",
     "src/**/*.rs", "src/explorer.html", "tests/**/*.rs", "examples/*.json",
     "catalog/providers.toml", "catalog/systems.toml", "catalog/limits.toml", "research/catalog.md",
     "research/how-it-works.html", "research/systems.html",
