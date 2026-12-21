@@ -7,7 +7,7 @@ const { pathToFileURL } = require("node:url"),
   const browser = await chromium.launch({ channel: "chrome", headless: true });
   try {
     const url = process.argv.includes("--live")
-      ? "https://aphoristicartist.github.io/stackpaca/"
+      ? "https://stackpaca.pages.dev/"
       : pathToFileURL(resolve("docs/index.html")).href;
     const page = await browser.newPage({
       viewport: { width: 1400, height: 960 },

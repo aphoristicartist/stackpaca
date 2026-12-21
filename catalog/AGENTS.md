@@ -23,6 +23,17 @@ target/debug/stackpaca systems explore > research/systems.html
 
 ## Public resource map
 
-GitHub Pages publishes `docs/` from `main`. After changes to the catalog, quota ownership, role selection or designs, run `cargo build --locked && python3 scripts/resource_map.py`. The generator runs the CLI in an empty profile and writes only public fields to `docs/data.js`. Use `python3 scripts/resource_map.py --check` to detect drift.
+[Cloudflare Pages](https://stackpaca.pages.dev/) serves the `stackpaca` project via Direct Upload. Pushing to `main` does not update Cloudflare. After changes to the catalog, quota ownership, role selection or designs, run `cargo build --locked && python3 scripts/resource_map.py`. The generator runs the CLI in an empty profile and writes only public fields to `docs/data.js`. Use `python3 scripts/resource_map.py --check` to detect drift.
 
-Review the example decisions, selected providers and counts in [the README](../README.md), [gallery diagram](../docs/gallery.svg) and [map](../docs/map.js). Open `docs/index.html` locally. With Playwright and Chrome available, `node scripts/check_resource_map.cjs` tests graph links and controls offline. Add `--live` after publishing to check GitHub Pages. Check all three traffic levels, pinned Neon, a shared quota and a service without a quota model.
+Review the example decisions, selected providers and counts in [the README](../README.md), [gallery diagram](../docs/gallery.svg) and [map](../docs/map.js). Open `docs/index.html` locally. With Playwright and Chrome available, `node scripts/check_resource_map.cjs` tests graph links and controls offline. Check all three traffic levels, pinned Neon, a shared quota and a service without a quota model.
+
+For an authorized release, verify the Cloudflare account and project with Wrangler. From a reviewed `main` commit, stage only the five public files in a fresh directory. Run Wrangler there to exclude unrelated files and Functions. Check the production URL and run the live browser test.
+
+```sh
+site=$(mktemp -d) &&
+commit=$(git rev-parse HEAD) &&
+git archive -o "$site/map.tar" "$commit" docs/index.html docs/data.js docs/map.js docs/map.css docs/gallery.svg &&
+tar -xf "$site/map.tar" -C "$site" &&
+(cd "$site" && wrangler pages deploy docs --project-name stackpaca --branch main --commit-hash "$commit") &&
+node scripts/check_resource_map.cjs --live
+```

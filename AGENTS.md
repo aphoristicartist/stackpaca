@@ -12,7 +12,7 @@ Builders and AI agents use Stackpaca to find free tiers, combine services, check
 | CLI flags, JSON, exit codes | `src/main.rs` (`Top`, `run`). Reserve new commands in `src/catalog.rs` (`RESERVED`). |
 | MCP, prompts, agent tools | `src/tools.rs` owns `Access`, `definitions` and `call`. `src/mcp.rs` handles JSON-RPC. `src/agent.rs` handles engines and approvals. |
 | Skill, guides, host registration | `skills/stackpaca/` ships through `src/skill.rs` (`GUIDES`). `src/hosts.rs` handles `init` and `extend`. |
-| Resource map on GitHub Pages | `docs/index.html`, `docs/map.js`, `docs/map.css`. Regenerate the data following [catalog rules](catalog/AGENTS.md). |
+| Resource map on Cloudflare Pages | `docs/index.html`, `docs/map.js`, `docs/map.css`. Regenerate the data following [catalog rules](catalog/AGENTS.md). |
 | Providers, meters, designs, explorer | Read [catalog rules and generation](catalog/AGENTS.md) before changing inputs or reports. |
 | Goal selection and setup | `src/onboard.rs` → `src/systems/compose.rs` for mixes, `src/setup.rs` for packages and login |
 | Auth, inventory, subprocesses | `src/inventory.rs`, `src/config.rs`, `src/runner.rs`, `src/redact.rs` |
