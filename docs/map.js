@@ -139,17 +139,7 @@ const labels = {
 };
 const short = (id) => labels[id] || brand(id);
 const iconNames = { "firebase-auth": "firebase", "prisma-postgres": "prisma" };
-const color = {
-  cloudflare: "#ff953f",
-  supabase: "#48d697",
-  neon: "#54eacf",
-  upstash: "#3addbb",
-  firebase: "#ffba36",
-  maptiler: "#6fd8ff",
-  novu: "#f38ecd",
-  resend: "#eeeeff",
-  prisma: "#bad2ff",
-};
+const marks = new Set(["cloudflare", "supabase", "neon", "upstash", "firebase", "maptiler", "novu", "resend", "prisma"]);
 function icon(id) {
   const ns = "http://www.w3.org/2000/svg",
     svg = document.createElementNS(ns, "svg"),
@@ -162,11 +152,7 @@ function icon(id) {
 }
 function mark(id) {
   const logo = iconNames[id] || (id.startsWith("cloudflare-") ? "cloudflare" : id);
-  if (color[logo]) {
-    const svg = icon(logo);
-    svg.style.color = color[logo];
-    return svg;
-  }
+  if (marks.has(logo)) return icon(logo);
   const text = element("span", short(id)[0], "letter");
   text.setAttribute("aria-hidden", "true");
   return text;
