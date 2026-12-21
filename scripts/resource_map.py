@@ -1,5 +1,6 @@
 """Build the public resource map from an isolated Stackpaca binary. Python 3.11+."""
 import argparse
+from itertools import combinations
 import json
 from pathlib import Path
 import subprocess
@@ -9,10 +10,34 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "docs/data.js"
+# Each blueprint has a comparison and one or more remixes with explicit pins.
+# Keep the existing gallery, neon and reports URLs stable.
 EXAMPLES = {
+    "research": "pipeline search extract ai postgres email",
+    "research-neon": "pipeline search extract ai postgres=neon email",
+    "atlas": "web maps live auth storage",
+    "atlas-tigris": "web maps live auth storage=tigris",
+    "sandbox": "web auth sandbox queue storage redis",
+    "sandbox-tigris": "web auth=firebase-auth sandbox queue storage=tigris redis",
+    "monitor": "pipeline browser queue redis notifications",
+    "monitor-browserless": "pipeline browser=browserless queue redis notifications",
     "gallery": "web postgres auth storage",
     "neon": "web postgres=neon auth storage",
+    "gallery-tigris": "web postgres=neon auth storage=tigris",
+    "memory": "api vector ai storage postgres",
+    "memory-neon": "api vector ai storage=tigris postgres=neon",
+    "flags": "web flags auth postgres redis",
+    "flags-neon": "web flags auth=firebase-auth postgres=neon redis",
+    "portal": "web auth postgres storage redis email",
+    "portal-neon": "web auth=firebase-auth postgres=neon storage=tigris redis email",
+    "watch": "pipeline browser ai postgres notifications",
+    "watch-neon": "pipeline browser=browserless ai postgres=neon notifications",
+    "live": "web live auth notifications email",
+    "live-firebase": "web live auth=firebase-auth notifications email",
+    "jobs": "api workflow queue postgres redis notifications",
+    "jobs-neon": "api workflow queue postgres=neon redis notifications",
     "reports": "pipeline queue postgres email",
+    "reports-prisma": "pipeline queue postgres=prisma-postgres email",
 }
 
 
@@ -87,7 +112,14 @@ def snapshot(binary, home):
             raise ValueError(f"Meter coverage changed for {key}. Rebuild the CLI.")
 
     examples = {}
-    for label, goal in EXAMPLES.items():
+    # A remix is one application. Model each shared role once and use the
+    # automatic candidate list, irrespective of any single-project pins.
+    projects = sorted(name for name, goal in EXAMPLES.items() if "=" not in goal)
+    mixes = {
+        f"{a}+{b}": " ".join(dict.fromkeys((EXAMPLES[a] + " " + EXAMPLES[b]).split()))
+        for a, b in combinations(projects, 2)
+    }
+    for label, goal in (EXAMPLES | mixes).items():
         rows = []
         for load in (1, 2, 3):
             plan = cli("start", *goal.split(), "--no-card", "--load", str(load))["composition"]
@@ -99,7 +131,7 @@ def snapshot(binary, home):
             demand = {m["meter"]: m["demand"] for m in plan["meters"]}
             if set(demand) - pools.keys():
                 raise ValueError("Example references unrecognized quotas")
-            rows.append({"pick": selection, "compared": plan["compared"], "demand": demand,
+            rows.append({"goal": goal, "pick": selection, "compared": plan["compared"], "demand": demand,
                          "decision": plan["decision"], "rejected": plan["rejected"],
                          "excluded": plan["excluded"]})
         examples[label] = rows

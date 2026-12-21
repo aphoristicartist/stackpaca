@@ -26,9 +26,15 @@ const role = (id) =>
     storage: "Private files",
     auth: "Sign-in",
     api: "HTTP API",
-    live: "Live updates",
     gpu: "GPU",
     ai: "AI inference",
+    extract: "Page extraction",
+    live: "Live updates",
+    vector: "Vector search",
+    flags: "Feature flags",
+    workflow: "Job orchestration",
+    browser: "Browser sessions",
+    sandbox: "Code sandbox",
     cms: "Headless CMS",
     captcha: "Bot protection",
     mqtt: "MQTT",
@@ -47,9 +53,27 @@ const meter = (id) => {
       cu_hours_month: "Compute / month (CU-h)",
       emails_month: "Emails / month",
       operations_day: "Operations / day",
+      emails_day: "Emails / day",
+      credits_month: "Credits / month",
+      neurons_day: "Neurons / day",
+      commands_month: "Commands / month",
+      search_sessions_month: "Search sessions / month",
+      map_sessions_month: "Map sessions / month",
+      minutes_day: "Minutes / day",
+      units_month: "Units / month",
+      runs_month: "Runs / month",
+      steps_day: "Steps / day",
+      class_b_month: "Read operations / month",
+      storage_mb: "Storage (MB)",
+      files_gb: "Stored files (GB)",
+      standard_gb_month: "Storage (GB-month)",
+      standard_mau: "Monthly active users",
       mau: "Monthly active users",
       max_cpu_ms: "Peak CPU (ms)",
-    }[key] || nice(key).replace(/\b(gb|mb|cpu|vcpu|usd|api|ram)\b/g, (s) => s.toUpperCase())
+    }[key] ||
+    nice(key)
+      .replace(/ (day|month)$/, " / $1")
+      .replace(/\b(gb|mb|cpu|vcpu|usd|api|ram)\b/g, (s) => s.toUpperCase())
   );
 };
 const members = (match) => keys(services).filter((id) => match(services[id], id));
@@ -93,34 +117,86 @@ function edges(nodes, other) {
   return nodes.map((n) => [n.key, other.key]);
 }
 
-const scenarios = {
-  gallery: [
-    "Members’ gallery",
-    "Give members a private place to upload and view their photos. Use recurring free plans with no payment card.",
-  ],
-  neon: [
-    "Gallery with Neon",
-    "Keep Postgres on Neon. Find hosting, sign-in and private storage without adding a card.",
-  ],
-  reports: [
-    "Daily reports",
-    "Run a scheduled job, queue work, save results in Postgres and email a daily summary. No card required.",
-  ],
+// UI shows the same comparisons the CLI made. Only change the chosen scenario.
+const ownerOf = Object.fromEntries(
+  entries(blueprints).flatMap(([id, project]) => keys(project.variants).map((v) => [v, id])),
+);
+const labels = {
+  cloudflare: "Workers",
+  "cloudflare-workers-ai": "Workers AI",
+  "cloudflare-queues": "Queues",
+  "cloudflare-vectorize": "Vectorize",
+  "cloudflare-workflows": "Workflows",
+  "cloudflare-browser-run": "Browser Run",
+  "firebase-auth": "Firebase Auth",
+  neon: "Neon",
+  upstash: "Upstash",
+  growthbook: "GrowthBook",
+  tigris: "Tigris",
+  novu: "Novu",
+  maptiler: "MapTiler",
+  "prisma-postgres": "Prisma Postgres",
 };
-const featured = {
-  cloudflare: "worker_requests_day",
-  supabase: "transfer_gb_month",
-  neon: "cu_hours_month",
-  "cloudflare-queues": "operations_day",
-  resend: "emails_month",
+const short = (id) => labels[id] || brand(id);
+const iconNames = { "firebase-auth": "firebase", "prisma-postgres": "prisma" };
+const color = {
+  cloudflare: "#ff953f",
+  supabase: "#48d697",
+  neon: "#54eacf",
+  upstash: "#3addbb",
+  firebase: "#ffba36",
+  maptiler: "#6fd8ff",
+  novu: "#f38ecd",
+  resend: "#eeeeff",
+  prisma: "#bad2ff",
 };
+function icon(id) {
+  const ns = "http://www.w3.org/2000/svg",
+    svg = document.createElementNS(ns, "svg"),
+    use = document.createElementNS(ns, "use");
+  svg.setAttribute("class", "icon");
+  svg.setAttribute("aria-hidden", "true");
+  use.setAttribute("href", "#i-" + id);
+  svg.append(use);
+  return svg;
+}
+function mark(id) {
+  const logo = iconNames[id] || (id.startsWith("cloudflare-") ? "cloudflare" : id);
+  if (color[logo]) {
+    const svg = icon(logo);
+    svg.style.color = color[logo];
+    return svg;
+  }
+  const text = element("span", short(id)[0], "letter");
+  text.setAttribute("aria-hidden", "true");
+  return text;
+}
+for (const e of document.querySelectorAll("[data-icon]")) e.prepend(icon(e.dataset.icon));
+for (const e of document.querySelectorAll("[data-end]")) e.append(icon(e.dataset.end));
+
+function usage(plan) {
+  return entries(plan.demand)
+    .map(([key, amount]) => ({
+      ...point("quota", key, number(amount) + " of " + number(pools[key].limit)),
+      id: key,
+      ratio: amount / pools[key].limit,
+    }))
+    .sort((a, b) => b.ratio - a.ratio);
+}
 function exampleView(key, load) {
-  const plan = examples[key][load - 1];
-  const [title, description] = scenarios[key];
+  const mixed = Object.hasOwn(mixIdeas, key);
+  const owner = mixed ? key : ownerOf[key],
+    project = mixed ? pairedBrief(key) : blueprints[owner],
+    plan = examples[key][load - 1];
+  const title = key === "neon" ? "Gallery with Neon" : project.title;
   const ids = unique(Object.values(plan.pick));
   const n = unique(ids.map(account)).length;
   const blocked = plan.decision === "blocked";
-  const needs = entries(plan.pick).map(([r, id]) => point("role", r, brand(id)));
+  const needs = ids.flatMap((id) =>
+    entries(plan.pick)
+      .filter(([, provider]) => provider === id)
+      .map(([r]) => point("role", r, short(id))),
+  );
   const products = ids.map((id) =>
     point(
       "service",
@@ -129,56 +205,153 @@ function exampleView(key, load) {
         .filter(([, s]) => s === id)
         .map(([r]) => role(r))
         .join(" · "),
-      id === "cloudflare" ? "Cloudflare Workers" : brand(id),
+      short(id),
     ),
   );
+  const all = usage(plan);
   const quotas = ids.map((id) => {
-    const key = id + "." + featured[id];
-    const amount = plan.demand[key],
-      limit = pools[key].limit;
-    const note = number(amount) + " of " + number(limit);
-    return { ...point("quota", key, note), ratio: amount / limit };
+    const options = all.filter((q) => pools[q.id].services.includes(id));
+    const focus =
+      options.find((q) => q.ratio > 1) ||
+      options.find((q) => q.id.endsWith(".transfer_gb_month") && owner === "gallery") ||
+      options.find((q) => q.id.endsWith("worker_requests_day") && id === "cloudflare") ||
+      options.find((q) => q.id.endsWith("runs_month") && id === "novu") ||
+      options.find((q) => q.id.endsWith("cu_hours_month") && id === "neon") ||
+      options[0];
+    return focus;
   });
   const lines = entries(plan.pick).map(([r, id]) => ["role/" + r, "service/" + id]);
   ids.forEach((id, i) => lines.push(["service/" + id, quotas[i].key]));
-  const why = {
-    gallery:
-      "One Supabase project covers sign-in, photo records and files. Using a separate sign-in provider would add an account. Database responses and downloads both count toward the same monthly transfer limit.",
-    neon: "Keeping Neon narrows the available combinations. Supabase still handles sign-in and private files. The database now has its own compute allowance.",
-    reports:
-      "Cloudflare runs both the job and its queue under one account. Supabase holds the results. Resend checks email volume against both daily and monthly limits.",
-  };
-  const issue = plan.rejected.map((text) => {
-    const pool = text.split(":")[0];
-    return brand(pool.split(".")[0]) + " · " + meter(pool) + " exceeds the modeled allowance.";
-  });
-  const details = [
-    element("h2", blocked ? "Setup stops at this load" : "Check existing usage before setup"),
-    element("p", why[key]),
-  ];
-  if (blocked)
-    details.push(
+  const details = [];
+  const automatic = examples[owner][load - 1];
+  const base = key === owner ? examples[key][0] : automatic;
+  const changedRoles = entries(plan.pick).filter(([r, id]) => id !== base.pick[r]);
+  const changes = changedRoles.map(([r, id]) => role(r) + " · " + short(base.pick[r]) + " → " + short(id));
+  for (const [, id] of changedRoles) products.find((p) => p.key === "service/" + id).changed = true;
+  const decision = element("div", null, "decision");
+  const failed = all.filter((q) => q.ratio > 1);
+  const delta = blocked
+    ? "Setup stops. " +
+      failed.map((q) => short(q.id.split(".")[0]) + " · " + q.title + " (" + q.note + ")").join(" · ")
+    : changes.join("   /   ");
+  decision.append(element("h2", blocked ? "Setup stops at this load" : "Why this stack"));
+  if (mixed)
+    decision.append(
       element(
         "p",
-        issue.join(" ") + " Every combination is blocked. Try reducing demand or changing the requirements.",
+        "One combined application. A shared role counts once in this simulation. Check the combined demand for both features before provisioning.",
       ),
+    );
+  if (changes.length && blocked) decision.append(element("p", changes.join("   /   ")));
+  const shared = ids.filter((id) => Object.values(plan.pick).filter((s) => s === id).length > 1);
+  const explanation = shared.map(
+    (id) =>
+      short(id) +
+      " covers " +
+      products
+        .find((p) => p.key === "service/" + id)
+        .note.toLowerCase()
+        .replaceAll(" · ", ", ") +
+      ".",
+  );
+  if (plan.pick.postgres === "supabase" && plan.pick.storage === "supabase")
+    explanation.push("Database responses and downloads draw on the same Supabase transfer allowance.");
+  if (plan.pick.browser === "browserless" && key === owner && load > 1)
+    explanation.push("At this load, Browser Run would exceed its daily browser minutes.");
+  if (!explanation.length && !blocked)
+    explanation.push(
+      plan.compared === 1
+        ? "The required services and card rules leave one modeled combination."
+        : "Stackpaca checks shared quotas before favoring options with less setup and fewer accounts.",
+    );
+  if (explanation.length) decision.append(element("p", explanation.join(" ")));
+  if (blocked)
+    decision.append(
+      element("p", "All compared options hit a limit. Reduce traffic or change providers before building."),
     );
   else
-    details.push(
+    decision.append(
       element(
         "p",
-        "Current usage is unknown. Confirm the plan and available capacity before creating anything.",
+        "The sample fits the modeled limits. Check actual usage, eligibility and integration details before deploying.",
       ),
     );
-  details.push(prices(ids));
+  if (plan.excluded.length) {
+    const d = element("details");
+    d.append(
+      element("summary", count(plan.excluded.length, "excluded option")),
+      element("p", plan.excluded.join(" · ")),
+    );
+    decision.append(d);
+  }
+  details.push(decision);
+  const work = element("section", null, "work"),
+    list = element("ol");
+  work.append(element("h2", "How it works"), list);
+  for (const s of project.steps) list.append(element("li", s));
+  work.append(element("h3", "Try it locally"), element("p", project.test));
+  if (mixed) {
+    const related = element("div", null, "parts");
+    for (const projectId of key.split("+")) {
+      const part = blueprints[projectId],
+        fold = element("details"),
+        steps = element("ol");
+      fold.append(element("summary", part.title + " steps"));
+      for (const text of part.steps) steps.append(element("li", text));
+      fold.append(steps, element("p", part.test));
+      related.append(fold);
+    }
+    work.append(related);
+  }
+  details.push(work);
+  const d = element("details"),
+    meters = element("div", null, "allMeters");
+  d.append(element("summary", "All " + all.length + " modeled limits"), meters);
+  for (const q of all) {
+    const a = link("#" + q.key, null, q.ratio > 1 ? "over" : "");
+    a.append(element("span", short(q.id.split(".")[0]) + " · " + q.title), element("strong", q.note));
+    meters.append(a);
+  }
+  d.append(prices(ids));
+  details.push(d);
+  const prompt = [
+    "Use Stackpaca to build a local prototype of " + project.title + ". " + project.intro,
+    "Start with an offline comparison. Use start_goal with " +
+      JSON.stringify({ goal: plan.goal, no_card: true, load }) +
+      ". These are example workloads. Check shared quotas, flags and unknowns. Compare the current result with the sample choices for " +
+      entries(plan.pick)
+        .map(([r, id]) => r + "=" + id)
+        .join(", ") +
+      ".",
+    blocked
+      ? "The selected load was blocked. Explain the bottleneck and propose a change before building. Wait for my decision."
+      : "Show how the pieces fit. Then implement a working local slice using fixtures and provider adapters.",
+    mixed
+      ? "Focus on the combined use case. Count each role once for the sample, then recalculate the shared demand for both features. Use only relevant parts of each brief."
+      : "",
+    mixed
+      ? key
+          .split("+")
+          .map((id) => blueprints[id].title + " — " + blueprints[id].steps.join(" "))
+          .join("\n")
+      : "",
+    project.steps.map((s, i) => i + 1 + ". " + s).join("\n"),
+    "Test locally. " + project.test,
+    "Run tests and report what works, what is simulated and which provider terms or quotas still need verification. Ask before accessing accounts, spending, provisioning, sending messages or publishing.",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
   return {
     title,
-    description,
-    kind: "Example plan · no card",
+    description: project.intro,
+    kind: project.group + " · No-card plans",
     load,
     key,
+    owner,
+    mixed,
     blocked,
     details,
+    delta,
     summary:
       count(plan.compared, "combination") +
       " · " +
@@ -187,20 +360,11 @@ function exampleView(key, load) {
     columns: [
       ["App needs", needs],
       ["Selected services", products],
-      ["Sample usage", quotas],
+      ["Sample usage", unique(quotas)],
     ],
     lines,
-    hint: "Follow a node to see its connections. Usage is simulated at " + load + "× traffic.",
-    prompt:
-      "Use Stackpaca to plan this project. " +
-      description +
-      " Compare " +
-      load +
-      "× the sample traffic for " +
-      entries(plan.pick)
-        .map(([r]) => (key === "neon" && r === "postgres" ? "postgres=neon" : r))
-        .join(" ") +
-      ". Explain shared limits, exclusions and anything that might cost money. Keep the comparison offline. Stop before making changes.",
+    hint: "Simulated traffic · Select any node to trace its connections.",
+    prompt,
   };
 }
 
@@ -410,8 +574,11 @@ function node(item) {
   const box = item.selected ? element("div") : link("#" + item.key);
   box.className = "node " + item.type + (item.selected ? " selected" : "");
   box.dataset.key = item.key;
+  if (item.changed) box.classList.add("changed");
   if (view.service && !item.selected) box.append(element("span", types[item.type][3], "label"));
-  box.append(element("strong", item.title));
+  const heading = element("strong", item.title);
+  if (item.type === "service") heading.prepend(mark(item.key.slice(8)));
+  box.append(heading);
   if (item.note) box.append(element("small", item.note));
   if (item.ratio != null) {
     const bar = element("div", null, "meter"),
@@ -439,20 +606,276 @@ function paginate(step) {
   };
   return btn;
 }
+// Projects are searchable by their brief, role and any modeled provider swap.
+let filter = "All";
+const categories = {
+  All: "LayoutGrid",
+  "Web apps": "Globe",
+  Agents: "Bot",
+  Personal: "User",
+  Prototypes: "FlaskConical",
+};
+const blueprintsFor = (project) =>
+  unique(keys(project.variants).flatMap((key) => examples[key].flatMap((p) => Object.values(p.pick))));
+const index = entries(blueprints).map(([key, project]) => ({
+  key,
+  project,
+  text: [
+    project.title,
+    project.intro,
+    project.group,
+    ...blueprintsFor(project).flatMap((id) => [id, short(id), brand(id)]),
+    ...keys(examples[key][0].pick),
+  ]
+    .join(" ")
+    .toLowerCase(),
+}));
+function projectCard(key, project) {
+  const a = link("#example/" + key, null, "project");
+  const header = element("div", null, "cardHeader"),
+    artwork = element("div", null, "art");
+  a.style.setProperty("--accent", sprites[project.art][0]);
+  artwork.append(pixelArt(project.art));
+  const tag = element("span", project.group, "category");
+  header.append(artwork, tag, icon("ArrowUpRight"));
+  const logos = element("div", null, "tech");
+  const ids = unique(Object.values(examples[key][0].pick));
+  for (const id of ids) {
+    const chip = element("span", short(id));
+    chip.prepend(mark(id));
+    logos.append(chip);
+  }
+  a.append(header, element("h3", project.title), element("p", project.intro), logos);
+  return a;
+}
+function filterCards() {
+  const terms = el("find").value.toLowerCase().trim().split(/\s+/);
+  const matches = index.filter(
+    ({ project, text }) =>
+      (filter === "All" || filter === project.group) && terms.every((w) => text.includes(w)),
+  );
+  el("projectCount").textContent = matches.length;
+  el("cards").replaceChildren(...matches.map(({ key, project }) => projectCard(key, project)));
+  el("empty").hidden = !!matches.length;
+  for (const b of el("filters").children) b.setAttribute("aria-pressed", String(filter === b.dataset.group));
+}
+for (const [name, symbol] of entries(categories)) {
+  const b = element("button", name === "All" ? "All projects" : name);
+  b.prepend(icon(symbol));
+  b.dataset.group = name;
+  b.onclick = () => {
+    filter = name;
+    filterCards();
+  };
+  el("filters").append(b);
+}
+el("projectCount").setAttribute("aria-live", "polite");
+el("find").oninput = filterCards;
+el("clear").onclick = () => {
+  filter = "All";
+  el("find").value = "";
+  filterCards();
+  el("find").focus();
+};
+el("mapCta").append(
+  "Explore " + keys(services).length + " services and " + keys(designs).length + " designs",
+);
+function pairedBrief(key) {
+  const [a, b] = key.split("+").map((k) => blueprints[k]);
+  return {
+    title: a.title + " + " + b.title,
+    intro: mixIdeas[key],
+    group: "Combined blueprint",
+    steps: [
+      "Use one small fixture to demonstrate the combined idea. " + mixIdeas[key],
+      "Reuse the parts of " +
+        a.title +
+        " and " +
+        b.title +
+        " that support this workflow. Keep shared data under the same access rules.",
+      "Trace one event from input to output. Check what happens when a dependency fails and measure combined demand before deploying.",
+    ],
+    test: "Simulate a successful handoff, a failed dependency and a retry. Confirm the final result appears exactly once and stays within the right account.",
+  };
+}
+const mixer = el("mixer"),
+  first = el("first"),
+  second = el("second");
+for (const input of [first, second]) {
+  for (const [id, p] of entries(blueprints)) input.add(new Option(p.title, id));
+  input.onchange = () => {
+    const other = input === first ? second : first;
+    if (input.value === other.value) other.value = input.dataset.last;
+    updatePair();
+  };
+}
+function updatePair() {
+  first.dataset.last = first.value;
+  second.dataset.last = second.value;
+  const pair = [first.value, second.value].sort().join("+");
+  const plan = examples[pair][0],
+    providers = unique(Object.values(plan.pick));
+  el("idea").textContent = mixIdeas[pair];
+  el("pairArt").replaceChildren(
+    pixelArt(blueprints[first.value].art),
+    icon("Layers"),
+    pixelArt(blueprints[second.value].art),
+  );
+  el("pairStats").textContent =
+    count(providers.length, "service") +
+    " · " +
+    count(unique(providers.map(account)).length, "account") +
+    " · " +
+    count(plan.compared, "combination") +
+    " compared";
+  el("pairLink").href = "#example/" + pair;
+}
+function openMixer(a = "research", b = "memory") {
+  first.value = a;
+  second.value = a === b ? "research" : b;
+  updatePair();
+  mixer.showModal();
+}
+el("browse").onclick = () => openMixer();
+el("pairDismiss").onclick = () => mixer.close();
+el("pairLink").onclick = () => mixer.close();
+el("roll").onclick = () => {
+  const pairs = keys(mixIdeas).filter((k) => mixIdeas[k] !== el("idea").textContent);
+  [first.value, second.value] = pairs[Math.floor(Math.random() * pairs.length)].split("+");
+  updatePair();
+};
+let last;
+el("shuffle").onclick = () => {
+  const list = keys(blueprints).filter((k) => last !== k);
+  last = list[Math.floor(Math.random() * list.length)];
+  location.hash = "example/" + last;
+};
+filterCards();
+
+const install =
+  "Install Stackpaca for this coding agent using\nhttps://raw.githubusercontent.com/aphoristicartist/stackpaca/main/INSTALL.md\nVerify the installation locally. Leave my cloud accounts alone.";
+function message(s) {
+  clearTimeout(copyTimer);
+  el("notice").textContent = s;
+  el("notice").hidden = false;
+  copyTimer = setTimeout(() => (el("notice").hidden = true), 2400);
+}
+function action(b, text, symbol) {
+  b.replaceChildren(icon(symbol), document.createTextNode(text));
+}
+function dialog(setup) {
+  el("dialogTitle").textContent = setup ? "Get started with Stackpaca" : view.title;
+  el("how").textContent = setup
+    ? "Paste this into your coding agent. Start a fresh session after setup, then bring it a blueprint."
+    : "Paste this into your coding agent with Stackpaca installed. It includes your current selection.";
+  el("instructions").value = setup ? install : view.prompt;
+  el("instructions").rows = setup ? 5 : 10;
+  action(el("take"), setup ? "Copy setup prompt" : "Copy agent prompt", "Copy");
+  el("safety").textContent = setup
+    ? "Setup uses Git and Rust. It adds a skill and local read-only tools to your agent profile."
+    : "The comparisons use sample demand. Your agent should verify capacity and get approval before publishing.";
+  el("switchPrompt").hidden = setup && !view;
+  el("switchPrompt").textContent = setup ? "Back to project" : "Install Stackpaca";
+  el("switchPrompt").onclick = () => dialog(!setup);
+  if (!el("handoff").open) el("handoff").showModal();
+  el("take").focus();
+  el("instructions").scrollTop = 0;
+}
+el("start").onclick = () => dialog(true);
+el("showPrompt").onclick = () => dialog(false);
+el("dismiss").onclick = () => el("handoff").close();
+for (const dialogBox of document.querySelectorAll("dialog"))
+  dialogBox.onclick = (e) => {
+    if (e.target === dialogBox) {
+      const box = e.target.getBoundingClientRect();
+      if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom)
+        e.target.close();
+    }
+  };
+el("take").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(el("instructions").value);
+    action(el("take"), "Copied", "Check");
+  } catch {
+    el("instructions").select();
+    el("instructions").focus();
+    action(el("take"), "Select and copy", "Copy");
+  }
+};
+el("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(view.prompt);
+    message("Prompt copied");
+  } catch {
+    el("promptFallback").hidden = false;
+    el("prompt").select();
+  }
+};
+el("copy").append(icon("Copy"));
+let from = "",
+  homeScroll = 0;
 function render() {
+  const home = !location.hash || location.hash === "#blueprints";
+  el("home").hidden = !home;
+  el("explorer").hidden = home;
+  for (const [key, current] of [
+    ["homeLink", home],
+    ["mapLink", !home],
+  ]) {
+    if (current) el(key).setAttribute("aria-current", "page");
+    else el(key).removeAttribute("aria-current");
+  }
+  if (home) {
+    document.title = "Stackpaca · Build on free tiers";
+    view = null;
+    return;
+  }
   let [, type, id] = location.hash.match(/^#([^/]+)\/(.+)$/) || [];
   if (type === "example" || !Object.hasOwn(types, type) || !Object.hasOwn(types[type][1], id)) {
-    const [, key, load] = location.hash.match(/^#example\/(gallery|neon|reports)(?:\/([123]))?$/) || [];
-    view = exampleView(key || "gallery", Number(load || 1));
+    const [, key, load] = location.hash.match(/^#example\/([a-z+-]+)(?:\/([123]))?$/) || [];
+    view = exampleView(Object.hasOwn(examples, key) ? key : "gallery", Number(load || 1));
+    from = location.hash.startsWith("#example/") ? location.hash : "#example/gallery";
   } else {
     view = type === "service" ? serviceView(id, page) : relatedView(type, id, page);
   }
-  document.title = view.title + " · Stackpaca resource map";
+  document.title = view.title + " · Stackpaca";
   for (const k of ["kind", "title", "description", "summary", "hint"]) el(k).textContent = view[k];
-  for (const a of el("examples").children) {
-    if (a.hash === "#example/" + view.key) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
+  const back = el("back"),
+    next = el("next");
+  back.href = !view.owner && from ? from : "#blueprints";
+  action(back, back.hash === "#blueprints" ? "All blueprints" : "Back to blueprint", "ArrowLeft");
+  next.hidden = !view.owner;
+  const options = el("examples");
+  options.hidden = !view.owner;
+  options.replaceChildren();
+  if (view.owner) {
+    const projects = view.mixed ? keys(mixIdeas) : keys(blueprints);
+    next.href = "#example/" + projects[(projects.indexOf(view.owner) + 1) % projects.length];
+    next.replaceChildren(view.mixed ? "Next pairing" : "Next blueprint", icon("ArrowRight"));
+    const label = element("strong", view.mixed ? "Open separately" : "Remix");
+    label.prepend(icon("SlidersHorizontal"));
+    options.append(label);
+    const variants = view.mixed
+      ? view.key.split("+").map((k) => [k, blueprints[k].title])
+      : entries(blueprints[view.owner].variants);
+    for (const [key, name] of variants) {
+      const a = link("#example/" + key + (view.load > 1 ? "/" + view.load : ""), name);
+      if (key === view.key) a.setAttribute("aria-current", "true");
+      options.append(a);
+    }
+    const combine = element("button");
+    action(combine, view.mixed ? "Change pair" : "Combine", "Layers");
+    combine.onclick = () => openMixer(...view.owner.split("+"));
+    options.append(combine);
   }
+  el("showPrompt").lastChild.textContent = view.blocked
+    ? "Review with AI"
+    : view.owner
+      ? "Build with AI"
+      : "View prompt";
+  el("delta").hidden = !view.delta;
+  el("delta").classList.toggle("over", !!view.blocked);
+  el("delta").textContent = view.delta || "";
   el("summary").classList.toggle("over", !!view.blocked);
   el("load").replaceChildren();
   if (view.load) {
@@ -480,7 +903,7 @@ function render() {
   el("explain").replaceChildren(...view.details);
   el("explain").classList.toggle("blocked", !!view.blocked);
   el("explain").hidden = !view.details.length;
-  el("copy").textContent = "Copy agent prompt";
+
   el("promptFallback").hidden = true;
   el("prompt").value = view.prompt;
   for (const a of el("results").querySelectorAll("a")) {
@@ -574,22 +997,16 @@ el("close").onclick = () => {
 };
 mobile.onchange = () => toggleBrowse(false);
 document.onkeydown = (e) => {
+  if (document.querySelector("dialog[open]")) return;
   if (e.key === "Escape" && el("library").classList.contains("open")) el("close").click();
   if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches("input,select,textarea")) {
     e.preventDefault();
+    if (!view) {
+      el("find").focus();
+      return;
+    }
     if (mobile.matches) toggleBrowse(true);
     el("query").focus();
-  }
-};
-el("copy").onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(view.prompt);
-    el("copy").textContent = "Prompt copied";
-    clearTimeout(copyTimer);
-    copyTimer = setTimeout(() => (el("copy").textContent = "Copy agent prompt"), 2200);
-  } catch {
-    el("promptFallback").hidden = false;
-    el("prompt").select();
   }
 };
 el("foot").textContent =
@@ -602,11 +1019,40 @@ el("foot").textContent =
   " recurring free offers · " +
   keys(designs).length +
   " designs. No account access. Confirm current terms with each provider.";
-window.addEventListener("hashchange", (event) => {
+el("homeLink").onclick = (e) => {
+  if (!view) {
+    e.preventDefault();
+    el("collection").scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+    el("libraryTitle").focus({ preventScroll: true });
+  }
+};
+document.querySelector(".brand").onclick = (e) => {
+  if (!view) {
+    e.preventDefault();
+    window.scrollTo(0, 0);
+  }
+};
+history.scrollRestoration = "manual";
+window.addEventListener("hashchange", () => {
+  document.querySelector("dialog[open]")?.close();
+  if (el("library").classList.contains("open")) toggleBrowse(false);
   page = 0;
+  const before = view;
+  if (!before) homeScroll = scrollY;
   render();
-  if (view.load && (event.oldURL.split("#")[1] || "example/gallery").split("/")[1] === view.key) {
-    el("load").querySelector("[aria-current]").focus({ preventScroll: true });
+  if (!view) {
+    window.scrollTo(0, homeScroll);
+    if (before?.owner && !before.mixed)
+      el("cards")
+        .querySelector('[href="#example/' + before.owner + '"]')
+        ?.focus({ preventScroll: true });
+    return;
+  }
+  if (view.owner && before?.owner === view.owner) {
+    const section = before.key === view.key ? "load" : "examples";
+    el(section).querySelector("[aria-current]")?.focus({ preventScroll: true });
     return;
   }
   window.scrollTo(0, 0);

@@ -1,37 +1,66 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="referrer" content="no-referrer" />
-    <meta
-      name="description"
-      content="Explore which cloud services share accounts and limits. Follow a Stackpaca recommendation from a builder’s request to a working plan."
-    />
-    <title>Resource map · Stackpaca</title>
-    <link rel="stylesheet" href="map.css" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#10111e">
+    <meta name="description" content="Build a research agent, a live city guide or a code playground on free cloud tiers. Compare real stacks, test sample traffic and take a build prompt into Codex or Claude Code.">
+    <meta property="og:title" content="Stackpaca · Build more with free tiers">
+    <meta property="og:description" content="Pair two project ideas, trace the cloud services they share and give your agent a build plan.">
+    <meta property="og:image" content="https://stackpaca.pages.dev/assets/preview.png">
+    <meta property="og:image:alt" content="A pixel alpaca carrying a stack of servers across the mountains at sunset.">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Stackpaca · Build on free tiers</title>
+    <link rel="icon" href="assets/alpaca.svg">
+    <link rel="preload" href="assets/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="map.css">
+    <script defer src="landscape.js"></script>
     <script defer src="data.js"></script>
+    <script defer src="blueprints.js"></script>
     <script defer src="map.js"></script>
   </head>
   <body>
     <header>
-      <nav aria-label="Main navigation">
-        <a class="brand" href="#example/gallery" aria-label="Stackpaca gallery example">
-          <svg viewBox="0 0 42 42" width="37" height="37" aria-hidden="true">
-            <rect width="42" height="42" rx="11" fill="#d4f776" />
-            <path fill="#142f30" d="M8 31V18l3-4v-4l4-4 4 6h4l4-6 4 4v8l5 4v6l-6 3h-6v6H12v-6Z" />
-            <path fill="#d4f776" d="M23 23h9v3l-4 2h-5l-2-2z" />
-            <circle fill="white" cx="24" cy="18" r="1.8" /></svg
-          >Stackpaca</a
-        >
-        <span class="divider"></span><span class="trail">Resource map</span>
-        <a class="get" href="https://github.com/aphoristicartist/stackpaca#get-started"
-          >Get started <span aria-hidden="true">↗</span></a
-        >
-        <a href="https://github.com/aphoristicartist/stackpaca">GitHub <span aria-hidden="true">↗</span></a>
+      <nav class="wrap" aria-label="Main">
+        <a class="brand" href="#blueprints" aria-label="Stackpaca home"><img src="assets/alpaca.svg" width="37" height="37" alt="">Stackpaca</a>
+        <div class="routes">
+          <a id="homeLink" href="#blueprints" data-icon="LayoutGrid">Blueprints</a>
+          <a id="mapLink" href="#example/gallery" data-icon="Network">Resource map</a>
+        </div>
+        <a class="git" href="https://github.com/aphoristicartist/stackpaca" data-icon="github" aria-label="GitHub"><span>GitHub</span></a>
+        <button id="start" data-end="ArrowUpRight">Get started</button>
       </nav>
     </header>
     <main>
+      <section id="home">
+        <div class="hero">
+          <div class="scene" aria-hidden="true">
+            <canvas width="480" height="144" id="sky"></canvas>
+            <i class="spark"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i>
+            <i class="comet"></i>
+          </div>
+          <div class="wrap pitch">
+            <h1>Build more with<br><em>free tiers.</em></h1>
+            <p>Combine cloud services into apps, agents and prototypes. Pick a stack, test its limits and hand it to your coding agent.</p>
+            <div class="actions">
+              <button class="primary" id="browse" data-icon="Layers">Combine blueprints</button>
+              <button id="shuffle" data-icon="Dices">Surprise me</button>
+            </div>
+          </div>
+        </div>
+        <section class="wrap collection" id="collection" aria-labelledby="libraryTitle">
+          <div class="collectionHead">
+            <h2 id="libraryTitle" tabindex="-1">Blueprints <span id="projectCount"></span></h2>
+            <label class="search" data-icon="Search"><input id="find" type="search" aria-label="Search blueprints or services" placeholder="Find a project or service…" maxlength="100"><kbd>/</kbd></label>
+          </div>
+          <div id="filters" role="group" aria-label="Filter blueprints"></div>
+          <div id="cards"></div>
+          <div id="empty" hidden><p>No blueprints match that search.</p><button id="clear">Clear filters</button></div>
+          <a class="more" href="#example/gallery"><span data-icon="Network" id="mapCta"></span><strong data-end="ArrowRight">Open resource map</strong></a>
+        </section>
+      </section>
+      <div class="wrap explorer" id="explorer" hidden>
       <aside id="library" aria-label="Resource library">
         <div class="apart">
           <h2>Explore</h2>
@@ -65,28 +94,32 @@
         <button class="mobile" id="open" aria-controls="library" aria-expanded="false">
           Browse or search the map
         </button>
-        <div id="examples" class="tabs" aria-label="Sample projects">
-          <a href="#example/gallery">Members’ gallery</a><a href="#example/neon">Gallery with Neon</a
-          ><a href="#example/reports">Daily reports</a>
+
+        <div class="trail">
+          <a id="back" href="#blueprints" data-icon="ArrowLeft">All blueprints</a>
+          <a id="next" href="#example/research" data-end="ArrowRight">Next blueprint</a>
         </div>
         <div class="intro">
           <div>
-            <div class="label" id="kind"></div>
+            <span class="label" id="kind"></span>
             <h1 id="title" tabindex="-1"></h1>
             <p id="description"></p>
           </div>
-          <button id="copy">Copy agent prompt</button>
+          <div class="build">
+            <button class="primary" id="showPrompt" data-icon="SquareTerminal">Build with AI</button>
+            <button id="copy" title="Copy agent prompt" aria-label="Copy agent prompt"></button>
+          </div>
         </div>
         <div id="promptFallback" hidden>
-          <label
-            >Copy this prompt into your coding agent<textarea readonly rows="4" id="prompt"></textarea>
-          </label>
+          <label>Copy this prompt into your coding agent<textarea readonly rows="5" id="prompt"></textarea></label>
         </div>
+        <div id="examples" role="group" aria-label="Provider choices"></div>
         <div class="panel">
           <div class="bar">
             <div id="summary"></div>
-            <div id="load" aria-label="Sample traffic"></div>
+            <div id="load" role="group" aria-label="Sample traffic"></div>
           </div>
+          <div id="delta" aria-live="polite" hidden></div>
           <div id="network">
             <svg id="wires" aria-hidden="true"></svg>
             <div id="graph"></div>
@@ -126,14 +159,80 @@
             >
           </p>
         </details>
-        <footer id="foot"></footer>
+
       </section>
+      </div>
     </main>
-    <noscript
-      >This interactive map requires JavaScript.
-      <a href="https://github.com/aphoristicartist/stackpaca/blob/main/research/catalog.md"
-        >Browse the full catalog on GitHub.</a
-      ></noscript
-    >
+    <footer class="wrap"><span id="foot"></span><a href="https://github.com/aphoristicartist/stackpaca/blob/main/CLI.md#how-mixed-stacks-are-ranked" data-end="ArrowUpRight">Ranking rules</a></footer>
+    <dialog id="mixer" aria-labelledby="mixTitle">
+      <div class="apart"><span class="label" data-icon="Layers">Blueprint mixer</span><button id="pairDismiss" aria-label="Close" data-icon="X"></button></div>
+      <h2 id="mixTitle">Combine two projects</h2>
+      <div id="pairArt" aria-hidden="true"></div>
+      <div class="pairInputs">
+        <select id="first" aria-label="First blueprint"></select>
+        <select id="second" aria-label="Second blueprint"></select>
+      </div>
+      <div aria-live="polite"><p id="idea"></p><p id="pairStats"></p></div>
+      <div class="dialogActions">
+        <a id="pairLink" class="primary" data-end="ArrowRight">Explore stack</a>
+        <button id="roll" data-icon="Dices">Shuffle</button>
+      </div>
+      <p class="note">One app with shared roles counted once. Estimates use sample traffic. Test the integrations before deploying.</p>
+    </dialog>
+    <dialog id="handoff" aria-labelledby="dialogTitle">
+      <div class="apart"><span class="label" data-icon="SquareTerminal">Codex &amp; Claude Code</span><button id="dismiss" aria-label="Close" data-icon="X"></button></div>
+      <h2 id="dialogTitle"></h2>
+      <p id="how"></p>
+      <textarea id="instructions" aria-label="Agent prompt" readonly></textarea>
+      <div class="dialogActions">
+        <button id="take" class="primary"></button>
+        <button id="switchPrompt"></button>
+      </div>
+      <p id="safety"></p>
+    </dialog>
+    <div role="status" id="notice" hidden></div>
+    <noscript>JavaScript is needed for interactive blueprints. <a href="https://github.com/aphoristicartist/stackpaca/blob/main/research/catalog.md">Browse the full catalog.</a></noscript>
+    <svg aria-hidden="true" width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+<!-- Lucide (ISC and MIT) + Simple Icons (CC0). See notices in this directory. -->
+<symbol viewBox="0 0 24 24" id="i-ArrowUpRight"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-ArrowRight"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-ArrowLeft"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-ArrowDown"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-ChevronDown"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-ChevronRight"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-Copy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-Layers"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-X"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-Search"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-Dices"><rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-Bot"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-Globe"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-User"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-FlaskConical"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-Check"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-Network"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-LayoutGrid"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-Sparkles"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-ChartNoAxesCombined"><path d="M12 16v5"/><path d="M16 14v7"/><path d="M20 10v11"/><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"/><path d="M4 18v3"/><path d="M8 14v7"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-Database"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-Zap"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-BookOpen"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-ExternalLink"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-SquareTerminal"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-Settings2"><path d="M14 17H5"/><path d="M19 7h-9"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-TriangleAlert"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-SlidersHorizontal"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-github" fill="currentColor" stroke="none"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-cloudflare" fill="currentColor" stroke="none"><path d="M16.5088 16.8447c.1475-.5068.0908-.9707-.1553-1.3154-.2246-.3164-.6045-.499-1.0615-.5205l-8.6592-.1123a.1559.1559 0 0 1-.1333-.0713c-.0283-.042-.0351-.0986-.021-.1553.0278-.084.1123-.1484.2036-.1562l8.7359-.1123c1.0351-.0489 2.1601-.8868 2.5537-1.9136l.499-1.3013c.0215-.0561.0293-.1128.0147-.168-.5625-2.5463-2.835-4.4453-5.5499-4.4453-2.5039 0-4.6284 1.6177-5.3876 3.8614-.4927-.3658-1.1187-.5625-1.794-.499-1.2026.119-2.1665 1.083-2.2861 2.2856-.0283.31-.0069.6128.0635.894C1.5683 13.171 0 14.7754 0 16.752c0 .1748.0142.3515.0352.5273.0141.083.0844.1475.1689.1475h15.9814c.0909 0 .1758-.0645.2032-.1553l.12-.4268zm2.7568-5.5634c-.0771 0-.1611 0-.2383.0112-.0566 0-.1054.0415-.127.0976l-.3378 1.1744c-.1475.5068-.0918.9707.1543 1.3164.2256.3164.6055.498 1.0625.5195l1.8437.1133c.0557 0 .1055.0263.1329.0703.0283.043.0351.1074.0214.1562-.0283.084-.1132.1485-.204.1553l-1.921.1123c-1.041.0488-2.1582.8867-2.5527 1.914l-.1406.3585c-.0283.0713.0215.1416.0986.1416h6.5977c.0771 0 .1474-.0489.169-.126.1122-.4082.1757-.837.1757-1.2803 0-2.6025-2.125-4.727-4.7344-4.727"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-firebase" fill="currentColor" stroke="none"><path d="M19.455 8.369c-.538-.748-1.778-2.285-3.681-4.569-.826-.991-1.535-1.832-1.884-2.245a146 146 0 0 0-.488-.576l-.207-.245-.113-.133-.022-.032-.01-.005L12.57 0l-.609.488c-1.555 1.246-2.828 2.851-3.681 4.64-.523 1.064-.864 2.105-1.043 3.176-.047.241-.088.489-.121.738-.209-.017-.421-.028-.632-.033-.018-.001-.035-.002-.059-.003a7.46 7.46 0 0 0-2.28.274l-.317.089-.163.286c-.765 1.342-1.198 2.869-1.252 4.416-.07 2.01.477 3.954 1.583 5.625 1.082 1.633 2.61 2.882 4.42 3.611l.236.095.071.025.003-.001a9.59 9.59 0 0 0 2.941.568q.171.006.342.006c1.273 0 2.513-.249 3.69-.742l.008.004.313-.145a9.63 9.63 0 0 0 3.927-3.335c1.01-1.49 1.577-3.234 1.641-5.042.075-2.161-.643-4.304-2.133-6.371m-7.083 6.695c.328 1.244.264 2.44-.191 3.558-1.135-1.12-1.967-2.352-2.475-3.665-.543-1.404-.87-2.74-.974-3.975.48.157.922.366 1.315.622 1.132.737 1.914 1.902 2.325 3.461zm.207 6.022c.482.368.99.712 1.513 1.028-.771.21-1.565.302-2.369.273a8 8 0 0 1-.373-.022c.458-.394.869-.823 1.228-1.279zm1.347-6.431c-.516-1.957-1.527-3.437-3.002-4.398-.647-.421-1.385-.741-2.194-.95.011-.134.026-.268.043-.4.014-.113.03-.216.046-.313.133-.689.332-1.37.589-2.025.099-.25.206-.499.321-.74l.004-.008c.177-.358.376-.719.61-1.105l.092-.152-.003-.001c.544-.851 1.197-1.627 1.942-2.311l.288.341c.672.796 1.304 1.548 1.878 2.237 1.291 1.549 2.966 3.583 3.612 4.48 1.277 1.771 1.893 3.579 1.83 5.375-.049 1.395-.461 2.755-1.195 3.933-.694 1.116-1.661 2.05-2.8 2.708-.636-.318-1.559-.839-2.539-1.599.79-1.575.952-3.28.479-5.072zm-2.575 5.397c-.725.939-1.587 1.55-2.09 1.856-.081-.029-.163-.06-.243-.093l-.065-.026c-1.49-.616-2.747-1.656-3.635-3.01-.907-1.384-1.356-2.993-1.298-4.653.041-1.19.338-2.327.882-3.379.316-.07.638-.114.96-.131l.084-.002c.162-.003.324-.003.478 0 .227.011.454.035.677.07.073 1.513.445 3.145 1.105 4.852.637 1.644 1.694 3.162 3.144 4.515z"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-maptiler" fill="currentColor" stroke="none"><path d="m7.794 1.655 4.188 4.188 4.204-4.204A6.13 6.13 0 0 0 12 0a6.136 6.136 0 0 0-4.204 1.655ZM3.25 6.197 7.455 1.99l4.19 4.19-4.206 4.207Zm-.315 8.697 4.168-4.168-2.889-2.89-1.298-1.299a6.19 6.19 0 0 0 .02 8.357zm14.728-5.64 3.073-3.073-4.208-4.207-4.207 4.207 4.207 4.206Zm-6.015 6.013L7.44 11.061l-4.172 4.172 4.206 4.208zm5.216-4.543 4.185 4.185a6.18 6.18 0 0 0 .02-8.387l-4.205 4.202zm-2.448 6.639 2.093 2.092 4.207-4.206-4.188-4.188-4.207 4.206zM11.968 24a3007.16 3007.16 0 0 0 4.2-4.208l-4.187-4.188-4.17 4.174c1.386 1.407 2.773 2.813 4.157 4.222Z"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-neon" fill="currentColor" stroke="none"><path d="M24 0V24l-9.365-8.045V24H0V0ZM2.942 21.087h8.751V9.563l9.365 8.204V2.919L2.942 2.914Z"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-novu" fill="currentColor" stroke="none"><path d="M18.48 9.6193c0 .6452-.7834.9647-1.2347.5035L8.0067.6804C9.256.2398 10.6 0 12 0c2.387 0 4.611.6969 6.48 1.8983zm3.36-4.4895v4.4895c0 3.6564-4.4392 5.4669-6.9962 2.8534L4.9087 2.3185C1.9323 4.5022 0 8.0255 0 12c0 2.5553.7987 4.924 2.16 6.8701v-4.4654c0-3.6564 4.4392-5.4669 6.9963-2.8534l9.9214 10.1403C22.0617 19.5086 24 15.9806 24 12c0-2.5553-.7987-4.924-2.16-6.8702ZM6.7546 13.9012l9.2212 9.4245C14.7316 23.7625 13.3934 24 12 24c-2.3869 0-4.611-.6968-6.48-1.8983v-7.697c0-.6453.7834-.9647 1.2346-.5035z"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-resend" fill="currentColor" stroke="none"><path d="M14.679 0c4.648 0 7.413 2.765 7.413 6.434s-2.765 6.434-7.413 6.434H12.33L24 24h-8.245l-8.88-8.44c-.636-.588-.93-1.273-.93-1.86 0-.831.587-1.565 1.713-1.883l4.574-1.224c1.737-.465 2.936-1.81 2.936-3.572 0-2.153-1.761-3.4-3.939-3.4H0V0z"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-supabase" fill="currentColor" stroke="none"><path d="M11.9 1.036c-.015-.986-1.26-1.41-1.874-.637L.764 12.05C-.33 13.427.65 15.455 2.409 15.455h9.579l.113 7.51c.014.985 1.259 1.408 1.873.636l9.262-11.653c1.093-1.375.113-3.403-1.645-3.403h-9.642z"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-upstash" fill="currentColor" stroke="none"><path d="M13.8027 0C11.193 0 8.583.9952 6.5918 2.9863c-3.9823 3.9823-3.9823 10.4396 0 14.4219 1.9911 1.9911 5.2198 1.9911 7.211 0 1.991-1.9911 1.991-5.2198 0-7.211L12 12c.9956.9956.9956 2.6098 0 3.6055-.9956.9955-2.6099.9955-3.6055 0-2.9866-2.9868-2.9866-7.8297 0-10.8164 2.9868-2.9868 7.8297-2.9868 10.8164 0l1.8028-1.8028C19.0225.9952 16.4125 0 13.8027 0zM12 12c-.9956-.9956-.9956-2.6098 0-3.6055.9956-.9955 2.6098-.9955 3.6055 0 2.9867 2.9868 2.9867 7.8297 0 10.8164-2.9867 2.9868-7.8297 2.9868-10.8164 0l-1.8028 1.8028c3.9823 3.9822 10.4396 3.9822 14.4219 0 3.9823-3.9824 3.9823-10.4396 0-14.4219-.9956-.9956-2.3006-1.4922-3.6055-1.4922-1.3048 0-2.6099.4966-3.6054 1.4922-1.9912 1.9912-1.9912 5.2198 0 7.211z"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-prisma" fill="currentColor" stroke="none"><path d="M21.8068 18.2848L13.5528.7565c-.207-.4382-.639-.7273-1.1286-.7541-.5023-.0293-.9523.213-1.2062.6253L2.266 15.1271c-.2773.4518-.2718 1.0091.0158 1.4555l4.3759 6.7786c.2608.4046.7127.6388 1.1823.6388.1332 0 .267-.0188.3987-.0577l12.7019-3.7568c.3891-.1151.7072-.3904.8737-.7553s.1633-.7828-.0075-1.1454zm-1.8481.7519L9.1814 22.2242c-.3292.0975-.6448-.1873-.5756-.5194l3.8501-18.4386c.072-.3448.5486-.3996.699-.0803l7.1288 15.138c.1344.2856-.019.6224-.325.7128z"/></symbol>
+</svg>
+
   </body>
 </html>
