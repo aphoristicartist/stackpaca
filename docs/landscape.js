@@ -1,7 +1,15 @@
-// Original pixel landscape. Draw once at native resolution, then scale with CSS.
+// Original pixel art. Cache the landscape and animate the northern lights and the alpaca.
 (() => {
   const canvas = document.getElementById("sky");
   const ctx = canvas.getContext("2d");
+  function layer() {
+    const surface = document.createElement("canvas");
+    surface.width = canvas.width;
+    surface.height = canvas.height;
+    surface.getContext("2d").drawImage(canvas, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    return surface;
+  }
   let seed = 423;
   function random() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -35,18 +43,58 @@
   function star(x, y, size, c) {
     rect(x - size, y, 2 * size + 1, 1, c);
     rect(x, y - size, 1, 2 * size + 1, c);
-    rect(x, y, 1, 1, "#fffdef");
+    rect(x, y, 1, 1, "#fffffb");
   }
   const sky = ctx.createLinearGradient(0, 0, 0, 102);
-  ["#19222e", "#384455", "#904438", "#ef5c2b", "#ffab43", "#ffde82"].forEach((c, i) =>
+  ["#10102e", "#24225d", "#453488", "#6750ae", "#af84ce", "#d6ecf6"].forEach((c, i) =>
     sky.addColorStop(i / 5, c),
   );
   rect(0, 0, 480, 144, sky);
-  halo(287, 85, 80, "#ff96347d");
+  halo(287, 85, 80, "#82e6fb7d");
+  const skyLayer = layer();
+  // Cache the color ramp and fixed noise for each curtain of light.
+  function aurora(start, end, edge, hue, glow, phase) {
+    const gradient = ctx.createLinearGradient(0, 0, 0, 1);
+    gradient.addColorStop(0, glow + "00");
+    gradient.addColorStop(0.45, glow + "45");
+    gradient.addColorStop(0.72, hue + "a8");
+    gradient.addColorStop(0.81, hue);
+    gradient.addColorStop(0.85, hue + "78");
+    gradient.addColorStop(1, hue + "00");
+    const rays = [];
+    for (let x = start; x < Math.min(end, canvas.width); x++) {
+      const t = (x - start) / (end - start);
+      rays.push({
+        x, t,
+        base: edge(t) - 2.2 * Math.sin(t * 13 + phase),
+        envelope: Math.sin(Math.PI * t) ** 0.8,
+        noise: 0.1 * random(),
+        height: 19 + random() * 12,
+        intensity: 0.64 + random() * 0.46,
+      });
+    }
+    return (time) => {
+      ctx.save();
+      for (const ray of rays) {
+        const { x, t } = ray;
+        const bottom = Math.round(ray.base + 2.2 * Math.sin(t * 13 + phase + time * 0.32));
+        const fold = 0.68 + 0.32 * Math.cos(t * 19 + phase + time * 0.4);
+        const strength = ray.envelope * (fold + ray.noise);
+        const top = bottom - Math.round(ray.height + 15 * fold);
+        ctx.setTransform(1, 0, 0, bottom - top + 9, x, top);
+        ctx.globalAlpha = Math.min(1, strength * ray.intensity);
+        rect(0, 0, 1, 1, gradient);
+        ctx.resetTransform();
+        ctx.globalAlpha = 0.55 * strength;
+        rect(x, bottom, 1, 1, hue);
+      }
+      ctx.restore();
+    };
+  }
   for (let i = 0; i < 190; i++) {
     const x = random() * 480,
       y = random() * 64;
-    rect(x, y, 1, 1, pick(["#fdb588", "#fff6e5", "#ffe8bca0", "#f6bea0a4"]));
+    rect(x, y, 1, 1, pick(["#cee5f1", "#f0faff", "#e8f7fea0", "#89b2cfa4"]));
   }
   for (const [x, y] of [
     [216, 26],
@@ -57,8 +105,8 @@
     [455, 41],
     [181, 46],
   ]) {
-    halo(x, y, 7, "#ffa34166");
-    star(x, y, 2, "#ffecd2");
+    halo(x, y, 7, "#fff0ad57");
+    star(x, y, 2, "#fff8c0");
   }
   for (const [x, y, w, h] of [
     [234, 54, 51, 7],
@@ -73,17 +121,24 @@
     for (let j = 0; j < 13; j++) {
       const a = Math.round(random() * w);
       const b = Math.round((1 - Math.abs(a / w - 0.5) * 2) * h * random()) + 1;
-      rect(x + a - 9, y - b, 10 + random() * 13, b, y < 42 ? "#c5633999" : "#ffaa55");
+      rect(x + a - 9, y - b, 10 + random() * 13, b, y < 42 ? "#4269aa99" : "#6eabdf");
     }
-    rect(x - 3, y, w + 6, 1, "#ffd48d");
-    rect(x - 8, y + 2, w * 0.55, 1, "#ffc76b9c");
-    rect(x + w * 0.85, y + 3, w * 0.42, 1, "#ffc76b95");
+    rect(x - 3, y, w + 6, 1, "#b0e5ff");
+    rect(x - 8, y + 2, w * 0.55, 1, "#bfe6e69c");
+    rect(x + w * 0.85, y + 3, w * 0.42, 1, "#bfe6e695");
   }
-  // Sun, far ridges and lake.
-  halo(286, 83, 46, "#ffac70eb");
+  // Moon, far ridges and lake.
+  halo(286, 83, 46, "#fff3a6d6");
   for (let y = -14; y <= 14; y++) {
     const r = Math.round(Math.sqrt(206 - y * y));
-    if (y !== 3 && y !== 8) rect(286 - r, y + 83, r * 2, 1, y < 0 ? "#fff3c4" : "#ffd895");
+    rect(286 - r, y + 83, r * 2, 1, "#fff9bf");
+  }
+  // Pale basalt patches on the rising moon.
+  for (const [x, y, w, h] of [
+    [278,78,4,3], [281,77,3,2], [282,80,4,2], [279,82,5,1], [282,84,2,3],
+    [291,73,3,2], [294,75,2,4], [292,86,4,3], [290,88,3,3], [284,92,3,2],
+  ]) {
+    rect(x, y, w, h, "#ffeb84");
   }
   function ridge(c, points, jitter) {
     let drift = 0;
@@ -96,9 +151,9 @@
       }
     }
   }
-  ridge("#da7d40", [0, 74, 228, 72, 274, 100, 290, 94, 321, 79, 331, 82, 375, 53, 480, 72], 2);
+  ridge("#827fc3", [0, 74, 228, 72, 274, 100, 290, 94, 321, 79, 331, 82, 375, 53, 480, 72], 2);
   ridge(
-    "#c66c40",
+    "#6869af",
     [
       0, 65, 195, 62, 218, 75, 231, 65, 266, 93, 291, 101, 316, 91, 350, 68, 365, 75, 418, 42, 465, 74, 480,
       64,
@@ -106,25 +161,30 @@
     2.4,
   );
   ridge(
-    "#9e5233",
+    "#4c4d9a",
     [0, 70, 215, 54, 253, 90, 283, 106, 316, 97, 349, 83, 373, 87, 422, 49, 431, 58, 439, 55, 480, 89],
     2.4,
   );
-  poly("#dd7644", 379, 83, 422, 49, 419, 55, 423, 55, 401, 70, 408, 62);
-  poly("#ffcb87", 398, 68, 422, 49, 431, 59, 422, 55, 419, 59, 419, 55, 407, 65, 409, 61);
+  poly("#6e96ce", 379, 83, 422, 49, 419, 55, 423, 55, 401, 70, 408, 62);
+  poly("#efe6ff", 398, 68, 422, 49, 431, 59, 422, 55, 419, 59, 419, 55, 407, 65, 409, 61);
   ridge(
-    "#804332",
+    "#393878",
     [
       0, 53, 186, 48, 218, 71, 232, 74, 257, 97, 284, 109, 307, 106, 334, 99, 379, 94, 445, 65, 459, 73, 480,
       51,
     ],
     1.8,
   );
-  rect(200, 106, 140, 32, "#e78f53");
+  // The lake picks up the sky, with a broken path of moonlight.
+  rect(230, 106, 110, 32, "#6465b8");
   for (let i = 0; i < 110; i++) {
-    const y = random() * 28;
-    rect(279 + random() * 32 - y * 0.7, 106 + y, random() * 10, 1, pick(["#ffb49e", "#ffdbad", "#a35428"]));
+    const y = 106 + random() * 22;
+    rect(253 + random() * 57, y, random() * 9, 1, pick(["#8c8ad6", "#a2a7ef", "#5554a8"]));
   }
+  for (const [x, y, width] of [
+    [281, 106, 11], [275, 107, 9], [287, 108, 6], [280, 109, 8], [282, 111, 9],
+    [276, 112, 6], [280, 114, 8], [288, 115, 4], [285, 117, 5], [278, 118, 6],
+  ]) rect(x, y, width, 1, "#fff0a0");
   function pine(x, y, h, c) {
     rect(x, y - h, 1, h, c);
     for (let i = 2; i < h * 0.89; i++) {
@@ -134,9 +194,11 @@
     }
   }
   for (let i = 0; i < 2; i++) {
-    const c = i ? "#2a292c" : "#583631";
+    const c = i ? "#1d1b43" : "#262661";
     for (let x = 0; x < 480; x++) {
-      const y = Math.floor(114 + i * 11 - Math.min(45, Math.abs(x - 286) * 0.48) + Math.sin(x * 0.082) * 4);
+      const distance = Math.abs(x - 286);
+      const y = Math.floor(114 + i * 11 - Math.min(45, distance * 0.48) + Math.sin(x * 0.082) * 4);
+      if (distance < (i ? 11 : 16)) continue;
       rect(x, y, 1, 144 - y, c);
       if (random() > 0.48) pine(x, y + 3, Math.floor(3 + random() * (i ? 17 : 8)), c);
     }
@@ -151,7 +213,7 @@
     [465, 85],
     [474, 78],
   ])
-    pine(x, 102, h, "#202126");
+    pine(x, 102, h, "#141333");
   for (const [x, h] of [
     [218, 38],
     [247, 25],
@@ -159,7 +221,7 @@
     [451, 56],
     [461, 37],
   ])
-    pine(x, 112, h, "#16181c");
+    pine(x, 112, h, "#0f0e21");
   // Overlook and flowers.
   const ground = (x) =>
     Math.round(
@@ -171,38 +233,39 @@
     );
   for (let x = 0; x < 480; x++) {
     const y = ground(x);
-    rect(x, y, 1, 144 - y, "#181614");
-    rect(x, y, 1, 4 + random() * 6, "#49312a");
-    rect(x, y, 1, random() * 4 + 1, "#9e502f");
-    if (random() > 0.3) rect(x, y - random() * 4, 1, 5, pick(["#a35438", "#c37440", "#e48d48"]));
-    if (x > 304 && x < 395) rect(x, y, 1, random() * 2 + 1, "#ffb260");
+    rect(x, y, 1, 144 - y, "#12122a");
+    rect(x, y, 1, 4 + random() * 6, "#272550");
+    rect(x, y, 1, random() * 4 + 1, "#514e99");
+    if (random() > 0.3) rect(x, y - random() * 4, 1, 5, pick(["#5453a4", "#736fce", "#929dff"]));
+    if (x > 304 && x < 395) rect(x, y, 1, random() * 2 + 1, "#bebaff");
   }
   for (let i = 0; i < 650; i++) {
     const x = random() * 480,
       y = ground(x) + random() * 22;
-    rect(x, y, 1 + random() * 4, 1, pick(["#241e19", "#322521", "#5a3629", "#aa5430"]));
+    rect(x, y, 1 + random() * 4, 1, pick(["#191931", "#2b2e57", "#383d79", "#595ba3"]));
   }
   for (let i = 0; i < 145; i++) {
     const x = random() * 480,
       y = ground(x) + random() * 16;
     if (x > 336 && x < 392) continue;
-    rect(x, y - 5, 1, 5, "#985536");
-    rect(x - 1, y - 6, 2, 2, pick(["#ffdb83", "#eb7143", "#f97348", "#ffc26b", "#f5ac58"]));
+    rect(x, y - 5, 1, 5, "#5a64be");
+    rect(x - 1, y - 6, 2, 2, pick(["#fff261", "#ffea62", "#97dcff", "#fbf7e4", "#9493ea"]));
   }
   for (let i = 0; i < 36; i++) {
     const x = 230 + random() * 245,
       y = 61 + random() * 64;
     if (Math.hypot(x - 286, y - 83) < 17) continue;
-    halo(x, y, 4, "#ffb75c5c");
-    rect(x, y, 1, 1, "#ffe8a6");
+    if (x < 305 && y < 110) continue;
+    halo(x, y, 3, "#ffe66559");
+    rect(x, y, 1, 1, "#fff29a");
   }
   // Pack alpaca. Dark silhouettes first, warm edge light on the left.
-  const ink = "#29201c",
-    w = "#fff6d9",
-    shade = "#d1af92",
-    mid = "#f4debd",
-    snow = "#fffdf0",
-    woolShadow = "#a87b64";
+  const ink = "#15162c",
+    w = "#f8f7ed",
+    shade = "#c9cce0",
+    mid = "#ebebe4",
+    snow = "#fffef6",
+    woolShadow = "#777c9e";
   function draw(x, y, width, height, c) {
     rect(331 + x, 35 + y, width, height, c);
   }
@@ -215,8 +278,8 @@
     draw(x + 1, y + 1, width - 2, height - 2, edge);
     draw(x + 2, y + 2, width - 4, height - 4, c);
   }
-  draw(9, 77, 57, 3, "#241d19");
-  draw(14, 80, 46, 1, "#452b22");
+  draw(9, 77, 57, 3, "#10122c");
+  draw(14, 80, 46, 1, "#27274d");
   // Legs, hooves and tail.
   for (const [x, y, c] of [
     [27, 60, woolShadow],
@@ -226,7 +289,7 @@
   ]) {
     box(x, y, 10, 19, c);
     draw(x + 2, y + 13, 7, 3, ink);
-    draw(x + 2, y + 15, 6, 2, "#885444");
+    draw(x + 2, y + 15, 6, 2, "#6b7887");
     if (c === mid) draw(x + 2, y + 5, 2, 8, snow);
   }
   box(55, 44, 11, 12, shade);
@@ -260,40 +323,42 @@
   draw(27, 54, 5, 4, mid);
   draw(46, 60, 6, 3, mid);
   // Canvas pack and computing modules.
-  box(31, 34, 26, 26, "#d47847");
-  draw(34, 37, 21, 20, "#9d492c");
-  draw(35, 58, 20, 1, "#ffba5c");
-  draw(37, 60, 2, 2, "#ef9c5e");
-  draw(52, 60, 2, 2, "#ef9c5e");
+  box(31, 34, 26, 26, "#8599a7");
+  draw(34, 37, 21, 20, "#4d6575");
+  draw(35, 58, 20, 1, "#b4d3e4");
+  draw(37, 60, 2, 2, "#c8d6df");
+  draw(52, 60, 2, 2, "#c8d6df");
   draw(54, 17, 2, 19, ink);
-  draw(54, 19, 1, 14, "#a4abb1");
+  draw(54, 19, 1, 14, "#8bacbb");
   draw(53, 16, 4, 4, ink);
-  draw(54, 17, 2, 2, "#ffd172");
+  draw(54, 17, 2, 2, "#c4e6fa");
   for (const y of [27, 36, 45]) {
-    box(33, y, 26, 11, "#434951");
-    draw(35, y + 2, 22, 2, "#a2b5c1");
-    draw(35, y + 4, 2, 4, "#72828c");
-    draw(38, y + 5, 17, 3, "#16191d");
-    draw(40, y + 5, 3, 2, "#ffa44e");
-    draw(45, y + 5, 2, 2, "#abdaff");
-    draw(52, y + 5, 2, 2, "#faf0dc");
+    box(33, y, 26, 11, "#48509b");
+    draw(35, y + 2, 22, 2, "#98bcf9");
+    draw(35, y + 4, 2, 4, "#676cbc");
+    draw(38, y + 5, 17, 3, "#11152e");
+    draw(40, y + 5, 3, 2, "#73f1ff");
+    draw(45, y + 5, 2, 2, "#aee3ef");
+    draw(52, y + 5, 2, 2, "#fff176");
   }
   // Windblown scarf.
   shape(ink, 10, 31, 3, 38, -7, 36, -13, 39, -8, 41, -11, 46, 0, 45, 9, 47, 18, 38);
-  shape("#ff693e", 10, 33, 3, 40, -7, 38, -9, 39, -6, 41, -8, 44, 1, 43, 8, 45, 16, 37);
-  box(7, 31, 26, 11, "#c3354c");
-  draw(9, 33, 22, 5, "#ff6f42");
-  draw(11, 33, 17, 2, "#ffb85d");
-  box(8, 37, 8, 13, "#ec4b37");
-  draw(10, 39, 3, 6, "#ff9644");
-  draw(10, 46, 4, 1, "#ffdc77");
+  shape("#ffdd32", 10, 33, 3, 40, -7, 38, -9, 39, -6, 41, -8, 44, 1, 43, 8, 45, 16, 37);
+  draw(-6, 39, 2, 4, "#fff49b");
+  draw(-3, 40, 1, 3, "#fff49b");
+  box(7, 31, 26, 11, "#947022");
+  draw(9, 33, 22, 5, "#ffeb44");
+  draw(11, 33, 17, 2, "#fff9ab");
+  box(8, 37, 8, 13, "#e0af2b");
+  draw(10, 39, 3, 6, "#ffea50");
+  draw(10, 46, 4, 1, "#fff7b6");
   // Ears and wool.
   shape(ink, 7, 18, 4, 10, 4, 2, 7, 2, 12, 6, 16, 14);
   shape(w, 8, 16, 6, 10, 6, 4, 10, 7, 13, 15);
-  draw(8, 8, 2, 6, "#ffae86");
+  draw(8, 8, 2, 6, "#f2b0ac");
   shape(ink, 22, 13, 28, 3, 32, 1, 34, 1, 33, 11, 29, 18);
   shape(w, 24, 13, 29, 5, 32, 4, 31, 11, 28, 16);
-  draw(28, 8, 2, 6, "#ffac92");
+  draw(28, 8, 2, 6, "#e9a4aa");
   box(4, 13, 29, 21, shade);
   box(2, 18, 29, 15, w);
   for (const [x, y] of [
@@ -320,9 +385,9 @@
   draw(9, 16, 3, 2, mid);
   draw(19, 14, 4, 2, mid);
   draw(22, 16, 4, 2, mid);
-  box(-2, 23, 16, 10, "#ffd2ab");
+  box(-2, 23, 16, 10, "#f4dfd8");
   draw(4, 22, 11, 9, w);
-  draw(0, 25, 11, 5, "#ffdbb6");
+  draw(0, 25, 11, 5, "#f3dfda");
   draw(14, 31, 10, 1, mid);
   draw(25, 20, 3, 6, mid);
   draw(3, 25, 4, 2, ink);
@@ -334,32 +399,86 @@
   draw(16, 20, 2, 2, snow);
   draw(2, 21, 3, 3, ink);
   draw(2, 21, 1, 1, snow);
-  draw(20, 26, 5, 2, "#ffab91");
+  draw(20, 26, 5, 2, "#eda0aa");
   for (const [x, y] of [
     [325, 54],
     [387, 42],
     [402, 85],
     [310, 102],
   ])
-    star(x, y, 2, "#ffe090");
+    star(x, y, 2, "#fff6aa");
   // Preserve contrast for the copy and dissolve the lower edge into the page.
   const fade = ctx.createLinearGradient(100, 0, 318, 0);
-  fade.addColorStop(0, "#161615");
-  fade.addColorStop(0.45, "#161615ef");
-  fade.addColorStop(0.80, "#16161544");
-  fade.addColorStop(0.86, "#16161500");
-  fade.addColorStop(1, "#16161500");
+  fade.addColorStop(0, "#10101c");
+  fade.addColorStop(0.45, "#10101cef");
+  fade.addColorStop(0.74, "#10101c48");
+  fade.addColorStop(0.795, "#10101c00");
+  fade.addColorStop(1, "#10101c00");
   rect(0, 0, 480, 144, fade);
   const floor = ctx.createLinearGradient(0, 119, 0, 144);
-  floor.addColorStop(0, "#16161500");
-  floor.addColorStop(1, "#161615");
+  floor.addColorStop(0, "#10101c00");
+  floor.addColorStop(1, "#10101c");
   rect(0, 119, 480, 25, floor);
+  const foreground = layer();
+  const distantLights = aurora(285, 525, t => 45 - 16 * Math.cos(t * 8) - 34 * t, "#ff84bd", "#9b68ff", 1.8);
+  const nearLights = aurora(
+    184, 480,
+    t => 21 + 31 * Math.sin(t * 3.5) - 15 * Math.sin(t * 8.4) + 3 * Math.cos(t * 18),
+    "#88dafa", "#758dff", 0.2,
+  );
+  function paint(time) {
+    ctx.drawImage(skyLayer, 0, 0);
+    distantLights(time);
+    nearLights(time);
+    ctx.drawImage(foreground, 0, 0);
+    if (time % 5.5 >= 5.34) {
+      draw(15, 19, 5, 7, w);
+      draw(15, 23, 5, 1, ink);
+      draw(2, 21, 3, 3, w);
+      draw(2, 23, 3, 1, ink);
+    }
+    for (const y of [27, 36, 45]) {
+      if (Math.sin(y * 0.41 + time * 3) > 0.75) draw(45, y + 5, 2, 2, "#2f5670");
+    }
+  }
+  const toggle = document.getElementById("motion");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let timer;
+  let inView = false;
+  let paused = false;
+  let frame = 0;
+  function sync() {
+    clearInterval(timer);
+    toggle.hidden = reduced.matches;
+    if (!reduced.matches && inView && !paused && !document.hidden) {
+      timer = setInterval(() => paint(++frame / 8), 125);
+    }
+  }
+  toggle.addEventListener("click", () => {
+    paused = !paused;
+    toggle.setAttribute("aria-label", paused ? "Play landscape animation" : "Pause landscape animation");
+    canvas.parentElement.classList.toggle("paused", paused);
+    sync();
+  });
+  paint(0);
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    sync();
+  }).observe(canvas);
+  reduced.addEventListener("change", () => {
+    if (reduced.matches) {
+      frame = 0;
+      paint(frame);
+    }
+    sync();
+  });
+  document.addEventListener("visibilitychange", sync);
 })();
 
 // Palette-mapped project sprites. The same artwork appears at all resolutions.
 const sprites = {
   scope: [
-    "#f5bf78",
+    "#b3b1ff",
     `
 ...........pp...
 ..........pwwp..
@@ -379,7 +498,7 @@ phhvhppp........
 `,
   ],
   map: [
-    "#aacde5",
+    "#72e7f9",
     `
 ......ooo.......
 .....oyyro......
@@ -398,7 +517,7 @@ gg..ggwwwggg....
 `,
   ],
   terminal: [
-    "#ffa683",
+    "#ffee73",
     `
 .oooooooooooooo.
 oyyyyyyyyyyyyyyo
@@ -418,7 +537,7 @@ orooooooooooorro
 `,
   ],
   glass: [
-    "#abd1ec",
+    "#ffadc8",
     `
 ....bbbbbb......
 ..bbwwwwwbb.....
@@ -438,7 +557,7 @@ bbccgcccgccb....
 `,
   ],
   brain: [
-    "#f69672",
+    "#b3b1ff",
     `
 ....ff....ff....
 ...fwwf..fwwf...
@@ -457,7 +576,7 @@ fwpffppffppffppf
 `,
   ],
   folder: [
-    "#f5bf78",
+    "#72e7f9",
     `
 ...wwwwwwwe.....
 ...wbbbbbwe.....
@@ -476,7 +595,7 @@ oroooooooooooro.
 `,
   ],
   pulse: [
-    "#aacde5",
+    "#ffee73",
     `
 ..gggggggggggg..
 .gwwwwwwwwwwwwg.
@@ -495,7 +614,7 @@ oroooooooooooro.
 `,
   ],
   camera: [
-    "#f4bf7f",
+    "#ffadc8",
     `
 .....ppppp......
 ....pwwwwpp.ppp.
@@ -513,7 +632,7 @@ pvvvvvaaaaavvvhp
 `,
   ],
   robot: [
-    "#ffa683",
+    "#b3b1ff",
     `
 .......oo.......
 .......yy.......
@@ -533,7 +652,7 @@ eeowhhhhhhhhvoee
 `,
   ],
   chat: [
-    "#abd1ec",
+    "#72e7f9",
     `
 ..bbbbbbbb......
 .bwwwwwwwbb.....
@@ -552,7 +671,7 @@ bbcccggggggggagg
 `,
   ],
   flask: [
-    "#f5bf78",
+    "#ffee73",
     `
 ....wwwwwww.....
 .....eweee......
@@ -571,7 +690,7 @@ bbcccggggggggagg
 `,
   ],
   letter: [
-    "#ffa683",
+    "#ffadc8",
     `
 .....fffff......
 ....fwwwwwf.....
@@ -593,19 +712,19 @@ fppfpwwwwwwpfpf.
 function pixelArt(name) {
   const [, source] = sprites[name];
   const palette = {
-    o: "#ff9648",
-    y: "#ffdb72",
-    r: "#ce5948",
-    b: "#f78847",
-    c: "#874128",
-    w: "#fff9df",
-    p: "#fdb351",
-    v: "#a2442a",
-    h: "#1f2328",
-    e: "#c5c8c6",
-    g: "#9ad1f3",
-    a: "#507497",
-    f: "#f7835d",
+    o: "#a5c3cf",
+    y: "#ffeb68",
+    r: "#a83958",
+    b: "#70bfff",
+    c: "#2e66ad",
+    w: "#f4f8fc",
+    p: "#99a5ff",
+    v: "#4a60b7",
+    h: "#13152b",
+    e: "#b4c4cf",
+    g: "#54e6d1",
+    a: "#1e8a99",
+    f: "#f480a9",
   };
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 18;
